@@ -143,3 +143,36 @@ This document captures real interview defense questions, the core engineering in
 - **Intuition:** Mask sensitive account numbers, discard OTPs/balances, retain bank and category context.
 - **Polished Senior Answer:**
   > "We expanded beyond the 3-field tutorial schema into a production-grade financial contract. We enforce a zero-knowledge policy for sensitive identifiers: account and card numbers are strictly truncated to their last 4 digits (`XX1234`), balance inquiry messages and OTPs are rejected immediately, and raw text is stripped of personal VPA handles. However, we preserve usability by capturing payment mode, bank name, transaction type (debit/credit), and merchant category to enable granular budgeting."
+
+---
+
+## Workstream 5: Frontend Architecture, Dual-Channel Ingestion & Stress Test Defense
+
+### Q1. Why build both a Web Dashboard (Next.js) and an Android Mobile App? What purpose does each serve in an SDE interview?
+- **Intuition:** Match the interface to the audience. Interviewers have 20–30 minutes and will not sideload an APK on their personal phone, but end-users rely on background SMS capture.
+- **Polished Senior Answer:**
+  > "We adopted a deliberate **Dual-Channel Strategy**:
+  > 1. **The Web Dashboard (Next.js 16 + Tailwind CSS):** Designed as the primary interview showcase. Interviewers can open a browser tab, log in with a single click, simulate bank SMS alerts, watch microsecond NLP extraction, observe live Kafka event polling (`event_id`), and run concurrent HTTP stress tests against Kong Gateway with zero installation friction.
+  > 2. **The Android Mobile Client (Kotlin):** Represents the real-world automated production ingestion engine. It handles native Android `BroadcastReceiver` / `NotificationListenerService` hooks, filters TRAI bank sender codes (`VM-HDFCBK`), and sanitizes PII locally before sending authenticated payloads upstream."
+
+---
+
+### Q2. How do Indian FinTech leaders (Truecaller, Walnut/Axio, CRED) handle Android SMS permissions legally and technically?
+- **Intuition:** Google Play's 2019 SMS Policy cracked down on `READ_SMS` and `RECEIVE_SMS`. Different companies use different architectural workarounds.
+- **Polished Senior Answer:**
+  > "Following Google Play's 2019 crackdown on call log and SMS permissions, apps cannot freely read SMS in the background:
+  > - **Truecaller:** Registers as the phone's **Default SMS App** (`ROLE_SMS`), which gives it first-class OS permission to intercept all incoming SMS.
+  > - **Axio (formerly Walnut):** Submitted an official **Personal Financial Management (PFM) declaration** to Google, undergoing rigorous security audits and privacy verifications to retain `RECEIVE_SMS` access.
+  > - **CRED / Fold:** Avoids SMS permissions entirely! They use Android's **`NotificationListenerService`** (`BIND_NOTIFICATION_LISTENER_SERVICE`). When banks send transaction push notifications or SMS popups, the app parses the system notification ticker text without ever accessing the SMS inbox.
+  > - **EventFlow:** For development and prototype evaluation, we use a standard `SMS_RECEIVED` receiver with strict local allowlisting; for production Play Store compliance, we architect around the `NotificationListenerService` pattern."
+
+---
+
+### Q3. How does the frontend visualize distributed systems concepts like eventual consistency and idempotency?
+- **Intuition:** Make invisible backend mechanics visible on the screen.
+- **Polished Senior Answer:**
+  > "Instead of treating the UI as a simple CRUD form, we built an **Engineering Defense Suite (`/benchmarks`)**:
+  > 1. **Kafka Event Tracker:** When an SMS is ingested, the client receives `HTTP 202 Accepted` with a UUID `event_id`. The UI initiates short-polling on `GET /expense/v1/status/{eventId}` every 600ms, visually transitioning across states: `QUEUED_TO_KAFKA` $\rightarrow$ `KAFKA_BROKER` $\rightarrow$ `SPRING_BOOT_CONSUMER` $\rightarrow$ `MYSQL_COMMITTED`.
+  > 2. **Exactly-Once Idempotency Lab:** Fires 3 identical requests with the same `event_id` and verifies that MySQL's `UNIQUE KEY (event_id)` drops duplicates to ensure a single immutable database record.
+  > 3. **Poison Pill / DLT Isolation Lab:** Injects a malformed negative amount and proves that Spring Kafka's `DeadLetterPublishingRecoverer` isolates the event to `expense_service.DLT` without stalling consumer partition offsets.
+  > 4. **Live In-Browser Concurrency Runner:** Dispatches bursts of 10 to 50 concurrent requests simultaneously through Kong Gateway, measuring round-trip latency and rendering real-time response histograms."

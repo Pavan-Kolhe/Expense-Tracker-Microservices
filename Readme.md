@@ -320,3 +320,32 @@ If you want, the next step can be to add:
 - a setup guide with screenshots
 - a demo API collection
 - deployment instructions for a cloud environment
+
+---
+
+## 12. Next.js 16 Web Dashboard & Engineering Defense Suite
+
+The repository includes a dedicated full-stack web application located in [`frontend/`](file:///c:/Users/pawan/Desktop/JavaDevPro/expensetrackerCombined/frontend) designed for interview presentations and live performance demonstrations.
+
+### Quick Start (Web Frontend)
+
+```powershell
+cd frontend
+npm.cmd run dev
+```
+
+Open `http://localhost:3000` in your browser. All requests automatically proxy through Kong API Gateway on port `8000`.
+
+### Key Pages & Capabilities
+
+1. **User Dashboard (`/`):**
+   - **Interactive SMS Parser Sandbox:** Ingest real-world Indian transactional SMS alerts (HDFC, SBI, ICICI, Kotak) with microsecond local NLP extraction ($<1\text{ ms}$).
+   - **Real-Time Kafka Event Tracker:** Short-polls `GET /expense/v1/status/{eventId}` to visualize the asynchronous progression from Kafka broker to Spring Boot consumer to MySQL 8.0 commit.
+   - **Spend Analytics:** Inflow vs Outflow metrics formatted in Indian Rupees (`en-IN`), frequent vendor analysis, category spend distribution, and monthly outflow trend visuals.
+   - **Sync vs. Async Ingestion Toggle:** Allows evaluators to record expenses via either the high-throughput Kafka path or the direct database path.
+
+2. **Engineering & Stress Testing Suite (`/benchmarks`):**
+   - **W3 Concurrency Benchmark Visuals:** Directly compares the synchronous endpoint ($13.76\text{ req/s}$, $3,008\text{ms}$ median, $2.04\%$ connection timeout error rate) against the asynchronous Kafka pipeline ($714.20\text{ req/s}$, $5.0\text{ms}$ median, $0.00\%$ errors).
+   - **Live In-Browser Concurrency Stress Runner:** Execute real bursts of 10, 20, or 50 concurrent requests simultaneously through Kong Gateway and inspect real-time latency histograms.
+   - **Resiliency & Correctness Laboratory:** Interactive testbeds verifying MySQL `UNIQUE KEY (event_id)` deduplication, Dead Letter Topic (`expense_service.DLT`) poison pill isolation, and eventual consistency lag ($<40\text{ ms}$).
+   - **NLP Ingestion Benchmark Matrix:** Empirical evaluation across 220 samples comparing Regex vs Local spaCy vs Cloud Mistral-7B LLM.
