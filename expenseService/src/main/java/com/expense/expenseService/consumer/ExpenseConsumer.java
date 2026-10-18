@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Service;
 
+
 @RequiredArgsConstructor
 @Service
 public class ExpenseConsumer
@@ -23,10 +24,17 @@ public class ExpenseConsumer
     public void listen(ExpenseDto eventData) {
         try{
             // Todo: Make it transactional, and check if duplicate event (Handle idempotency) also some locking redis
-            expenseService.createExpense(eventData);
+            System.out.println("ExpenseConsumer: Received event " + eventData.getEventId() + " for user: " + eventData.getUserId());
+            if(expenseService.checkEventExist(eventData.getEventId())) {
+                System.out.println("Duplicate event detected, skipping: " + eventData.getEventId());
+                return;
+            }
+
+            boolean saved = expenseService.createExpense(eventData);
+            System.out.println("ExpenseConsumer: Event " + eventData.getEventId() + " saved to DB result: " + saved);
         }catch(Exception ex){
+            System.err.println("ExpenseConsumer: Exception thrown while consuming kafka event: " + ex.getMessage());
             ex.printStackTrace();
-            System.out.println("AuthServiceConsumer: Exception is thrown while consuming kafka event");
         }
     }
 

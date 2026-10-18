@@ -27,6 +27,9 @@ public class ExpenseDto
 
     private String externalId;
 
+    @JsonProperty(value = "event_id")
+    private String eventId;  // for idempotency
+
     @JsonProperty(value = "amount")
     @NonNull
     private BigDecimal amount;
@@ -54,6 +57,7 @@ public class ExpenseDto
             this.merchant = expense.merchant;
             this.currency = expense.currency;
             this.createdAt = expense.createdAt;
+            this.eventId = expense.eventId;
         } catch (Exception e) {
             throw new RuntimeException("Failed to deserialize ExpenseDto from JSON", e);
         }

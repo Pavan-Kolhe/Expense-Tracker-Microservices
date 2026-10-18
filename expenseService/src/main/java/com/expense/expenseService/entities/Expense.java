@@ -28,6 +28,11 @@ public class Expense {
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
 
+
+    @JsonProperty(value = "event_id")
+    @Column(name = "event_id", unique = true)
+    private String eventId; // for idempotency
+
     @JsonProperty(value = "external_id")
     @Column(name = "external_id")
     private String externalId;

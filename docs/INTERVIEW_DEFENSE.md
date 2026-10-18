@@ -1,0 +1,85 @@
+# EventFlow — SDE Interview Defense & Question Bank
+
+This document captures real interview defense questions, the core engineering intuition, and polished answers based on what was built and tested in EventFlow.
+
+---
+
+## Workstream 1: Security & Perimeter Defense
+
+### Q1. Why did you choose edge identity extraction (Kong Gateway) instead of having every backend microservice validate the JWT independently?
+- **Intuition:** Verifying cryptographic HMAC-SHA256 signatures on every incoming request across multiple JVM and Python containers burns redundant CPU cycles. Centralizing verification at the edge gateway allows backend microservices to remain lean and focus strictly on domain logic.
+- **Trade-off / Senior Answer:**
+  > "We chose Edge Authentication at the gateway for performance and language agnosticism: signature verification happens once at Kong, which extracts the verified `sub` claim and forwards it upstream as `X-User-Id`. The trade-off is zero-trust perimeter reliance: internal services trust internal traffic. To make this safe, we completely locked down internal service ports (`ports:`) in Docker Compose, ensuring no internal container is reachable except through the gateway network."
+
+### Q2. Explain the IDOR vulnerability you discovered in the tutorial codebase. How did you fix it?
+- **Intuition:** The frontend previously passed an arbitrary `X-User-Id` header. Even though Kong validated the token signature, an authenticated user could forge `X-User-Id: attacker999` and tamper with another user's records.
+- **Senior Answer:**
+  > "The original tutorial suffered from an Insecure Direct Object Reference (IDOR). Clients supplied their own `X-User-Id` header alongside the Bearer token. Kong verified the token was valid, but did not match the header to the token's subject. An attacker with any valid account could access or delete any other user's expenses by simply altering the header. I fixed this by configuring a Kong `post-function` Lua plugin that automatically overrides any client-supplied `X-User-Id` with the cryptographic `sub` extracted directly from the verified JWT payload."
+
+---
+
+## Workstream 2: Kafka, Asynchronous Correctness & Resiliency
+
+### Q1. A consumer crashes right after writing an expense to MySQL, but before committing the Kafka offset. What happens upon restart, and how does your architecture prevent corruption?
+- **Your Core Insight:** Unique `event_id` and idempotency prevent duplicate expenses.
+- **Polished Senior Answer:**
+  > "Since Kafka commits offsets at-least-once, when the crashed consumer container restarts, Kafka re-delivers all messages starting from the last committed offset. The expense that was already written to MySQL will be read a second time. 
+  > In EventFlow, we prevent duplicate records using two layers of idempotency:
+  > 1. **Application-level check:** The consumer queries `expenseService.checkEventExist(eventId)` before executing business logic and early-returns if present.
+  > 2. **Database safety net:** The `event_id` column has a `UNIQUE` constraint in MySQL. Even under concurrent race conditions or parallel re-deliveries, the database will reject duplicate inserts with a constraint violation rather than corrupting financial ledgers."
+
+---
+
+### Q2. Kafka guarantees at-least-once delivery by default. How did you achieve "effectively exactly-once" processing without distributed transactions or the heavy Kafka 2PC transaction coordinator?
+- **Your Core Insight:** Idempotent consumer design.
+- **Polished Senior Answer:**
+  > "True end-to-end exactly-once across heterogeneous systems (Kafka to MySQL) typically requires two-phase commit (2PC) or the Kafka Transactional API, both of which introduce high latency and coordination overhead. 
+  > Instead, we designed **Effectively Exactly-Once** processing using an **Idempotent Consumer**:
+  > - The ingestion service (`dsService`) generates a UUID `event_id` at the entry point.
+  > - Kafka guarantees that every message arrives *at least once*.
+  > - The consumer treats message processing as an idempotent operation: processing the identical `event_id` once, twice, or ten times produces the exact same single database state."
+
+---
+
+### Q3. How do you choose the partition key for Kafka messages, and what breaks if you partition by `user_id` when one user has massive traffic (a "hot key")?
+- **The Concept:**
+  - A Kafka topic is divided into partitions.
+  - If a message has a **key**, Kafka computes: `hash(key) % num_partitions`.
+  - All messages with the **same key** always land on the **same partition**.
+- **Polished Senior Answer:**
+  > "We use `user_id` as the partition key to guarantee **strict chronological ordering** for a given user's financial transactions. Because only one consumer instance in a consumer group reads from a specific partition at any time, all events for `user_id = A` are processed sequentially without race conditions.
+  > 
+  > **The Hot Key Failure Mode:** If one enterprise user or bot submits thousands of transactions per second, all of their messages hash to the exact same partition. That single partition experiences high consumer lag and saturates its assigned consumer thread, while other partitions sit idle. 
+  > To mitigate hot keys in production:
+  > 1. Add salting (e.g., `user_id + "_" + random(1..N)`) if strict global ordering per user is not strictly required.
+  > 2. Rate limit abusive tenants at the API gateway before they reach the Kafka producer."
+
+---
+
+### Q4. What happens if a corrupted message (a "poison pill", e.g., malformed JSON) arrives on the topic without error handling? How did you solve it?
+- **The Problem:**
+  - Standard Jackson/Kafka deserializers throw an exception inside the consumer poll loop before your listener method even runs.
+  - The offset is never committed, so on the next poll, Kafka gives the consumer the exact same bad message.
+  - The consumer loops forever crashing on the same offset: **Head-of-Line (HoL) Blocking** stalls all subsequent valid messages on that partition.
+- **Polished Senior Answer:**
+  > "Without proper deserialization isolation, a poison pill causes indefinite retries and stalls the entire partition. In EventFlow, we solved this with a two-part Spring Kafka configuration:
+  > 1. **`ErrorHandlingDeserializer`:** Instead of throwing and crashing during record polling, it catches deserialization exceptions, wraps the raw bytes, and attaches failure metadata to the Kafka record headers.
+  > 2. **`DefaultErrorHandler` + `DeadLetterPublishingRecoverer`:** The error handler retries transient errors 3 times with a 1-second fixed backoff (`FixedBackOff(1000L, 3L)`). If deserialization fails or retries are exhausted, `DeadLetterPublishingRecoverer` automatically publishes the raw payload to `expense_service.DLT` along with the exception stack trace headers, and cleanly commits the offset so the consumer moves forward immediately."
+
+---
+
+### Q5. When the user sends a message, they receive an HTTP 202 Accepted with an `event_id`. How does the client find out if the expense was successfully processed or failed?
+- **The Engineering Reality:**
+  - HTTP `202 Accepted` means: *"We received your request and validated basic syntax, but asynchronous processing has not finished."*
+- **Polished Senior Answer:**
+  > "HTTP 202 decouples ingestion latency from database writes. To reconcile the eventual consistency for the client, there are two primary design patterns:
+  > 1. **Short Polling:** The client queries a status endpoint (`GET /expense/v1/status/{event_id}`). The service checks the DB (persisted), the active queue (pending), or the DLT (failed).
+  > 2. **Push Notifications:** The server pushes status updates to the client via WebSockets or Server-Sent Events (SSE) upon consumer persistence.
+  > 
+  > In EventFlow v2, the immediate contract returns `202 Accepted` with the tracking UUID; adding the queryable status polling endpoint is the next planned iteration."
+
+---
+
+## Workstream 3: Performance & Benchmarking (Upcoming)
+
+*(Questions on connection pool exhaustion, HikariCP sizing, coordinated omission, and sync vs async trade-offs will be logged here as we complete W3.)*

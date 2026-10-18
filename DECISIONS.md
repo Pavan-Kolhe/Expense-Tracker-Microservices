@@ -1,0 +1,72 @@
+# Architecture Decision Records (ADR) — EventFlow
+
+This document logs significant architectural and security decisions for the EventFlow microservices platform.
+
+---
+
+## ADR-001: Centralized Identity Propagation & Perimeter Lockdown
+- **Date:** 2026-10-18
+- **Status:** Accepted
+- **Context:**
+  Backend microservices (`expenseService`, `dsService`) require the authenticated user's ID to perform operations. Previously, clients passed an unverified `x-user-id` header alongside an `Authorization: Bearer <jwt>` header. Kong verified the JWT signature, but passed the client's `x-user-id` header downstream as-is. Furthermore, internal microservice ports (`9810`, `9820`, `8010`, `9898`) were published directly to the host machine. 
+  
+  This created two critical vulnerabilities:
+  1. **Insecure Direct Object Reference (IDOR):** An authenticated user (e.g., User 10) could send `x-user-id: 1` in the header and read or write User 1's expenses.
+  2. **Perimeter Bypass:** Attackers could bypass Kong entirely by hitting internal container ports directly on the host (e.g., `http://localhost:9820/expense/v1/getExpense`), circumventing JWT verification and rate limiting.
+
+- **Options Considered:**
+  1. *Option 1 — Gateway Claim Extraction & Injection (Edge Auth) + Docker Network Lockdown (Chosen):*
+     - Remove host port mappings for internal services in `docker-compose.yml`; only Kong port `8000` is exposed to external traffic.
+     - Kong's `pre-function` plugin clears any incoming client `x-user-id` header, decodes the verified JWT payload, and injects `x-user-id: <claims.sub>` into the upstream request.
+  2. *Option 2 — Zero-Trust Service-Level Verification:*
+     - Every individual backend service imports JWT verification libraries, decodes the Bearer token, and validates the cryptographic signature independently on every incoming request.
+
+- **Decision:**
+  Adopt **Option 1**.
+
+- **Rationale & Consequences:**
+  - **Performance Optimization:** Cryptographic HMAC-SHA256 signature verification is performed exactly once at the edge gateway. Backend JVM and Python services avoid redundant CPU overhead.
+  - **Single Responsibility & Language Agnosticism:** Microservices remain focused strictly on domain logic and database operations, rather than token validation mechanics.
+  - **Defense Guarantee:** By stripping host-published ports (`ports:`) on all microservices, containers communicate strictly over the internal Docker bridge network (`expense-tracker-net`). Bypassing Kong is physically impossible from the host or network.
+
+- **Verification & Evidence (Workstream 1 Completed):**
+  - **Perimeter Lockdown:** Direct host calls to `http://localhost:9820/expense/v1/getExpense` fail with connection refused.
+  - **IDOR Elimination:** Verified that sending a valid token with a spoofed `X-User-Id: attacker999` header causes Kong to strip the spoofed header and enforce the authentic `sub` claim (`userab`), strictly isolating user data.
+  - **Automated Upstream Injection:** Kong's `post-function` successfully extracts `sub` via regex from the verified token payload and passes `x-user-id` to backend microservices with zero client dependency.
+
+---
+
+## ADR-002: Asynchronous Event Idempotency & Poison Pill Dead-Letter Topic (DLT)
+- **Date:** 2026-10-18
+- **Status:** Accepted
+- **Context:**
+  EventFlow processes financial expense creation asynchronously via Kafka: `dsService` receives client requests, publishes to Kafka topic `expense_service`, and `expenseService` consumes events to persist them into MySQL. In distributed event-driven systems, two failure modes occur:
+  1. **At-Least-Once Delivery Duplicates:** Kafka provides at-least-once delivery guarantees. Network blips, producer retries, or consumer partition rebalances can deliver the same message multiple times. Without deduplication, duplicate expense entries are inserted, leading to ledger inconsistency.
+  2. **Poison Pills & Head-of-Line Blocking:** If a malformed message (invalid JSON, unexpected schema, or serialization failure) enters the topic, standard Kafka listeners fail repeatedly in an infinite loop, stalling the partition for all subsequent valid events (head-of-line blocking). Dropping the message silently causes unobservable data loss.
+
+- **Options Considered:**
+  1. *Option 1 — Redis-Based Distributed Deduplication:*
+     - Track processed event IDs in Redis with an expiration TTL.
+     - *Tradeoff:* Introduces an extra network hop and cache infrastructure dependency. If Redis experiences key eviction or restarts without persistence, duplicate processing can occur. Lacks atomic transaction alignment with MySQL.
+  2. *Option 2 — Client-Generated / Ingress UUID + DB Unique Constraint & Consumer Check (Chosen):*
+     - `dsService` generates a unique UUID `event_id` upon ingestion, returning HTTP `202 Accepted` immediately with the tracking ID.
+     - `expenseService` schema adds a `UNIQUE` constraint on `event_id` in MySQL.
+     - The consumer executes an application-level existence check (`existsByEventId`) prior to business logic, backed by the database unique constraint as the ultimate atomicity guarantee.
+  3. *Option 3 — Error Handling via DeadLetterPublishingRecoverer + ErrorHandlingDeserializer (Chosen):*
+     - Wrap consumer deserializers with Spring Kafka's `ErrorHandlingDeserializer` so deserialization exceptions are intercepted as record headers instead of aborting the poll loop.
+     - Configure `DefaultErrorHandler` with `FixedBackOff(1000L, 3L)` (3 retries with 1s pause) combined with `DeadLetterPublishingRecoverer` targeting `<topic>.DLT` (`expense_service.DLT`).
+     - Malformed records are cleanly rerouted to the DLT with diagnostic exception headers, committing consumer offsets and preventing partition stall.
+
+- **Decision:**
+  Adopt **Option 2** for idempotency and **Option 3** for resilient poison pill isolation.
+
+- **Rationale & Consequences:**
+  - **Strict Exactly-Once Persistence Semantics:** Combining consumer-level duplicate checks with MySQL `UNIQUE (event_id)` ensures total idempotency even during concurrent worker processing or re-deliveries.
+  - **Zero Head-of-Line Blocking:** Poison pill messages never halt consumer threads; invalid messages are safely moved to the dead-letter queue.
+  - **Operational Observability:** Failed payloads in `expense_service.DLT` retain original Kafka headers plus `kafka_dlt-exception-message` and `kafka_dlt-exception-stacktrace`, enabling diagnosis and manual/automated replay.
+  - **Container Build Stability:** Capped Gradle daemon JVM memory in `Dockerfile` (`-Dorg.gradle.jvmargs="-Xmx512m -XX:MaxMetaspaceSize=256m"`) to eliminate silent compiler OOM crashes in memory-constrained Docker/WSL environments.
+
+- **Verification & Evidence (Workstream 2 Completed):**
+  - Ingress generates UUID `event_id` and responds with HTTP `202 Accepted`.
+  - Duplicate events with matching `event_id` are detected and ignored without secondary DB insertion.
+  - Poison pill payloads sent to `expense_service` are caught by `ErrorHandlingDeserializer`, retried 3 times with backoff, and automatically published to `expense_service.DLT`.

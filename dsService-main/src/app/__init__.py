@@ -4,6 +4,7 @@ from .service.messageService import MessageService
 from kafka import KafkaProducer
 import json
 import os
+import uuid
 
 app = Flask(__name__)
 app.config.from_pyfile('config.py')
@@ -43,6 +44,9 @@ def handle_message():
     message = request.json.get('message')
     result = messageService.process_message(message)
 
+
+
+
     if result is not None:
         # --- THE FIX ---
         # If the mock returned a dictionary, just copy it.
@@ -53,11 +57,16 @@ def handle_message():
             serialized_result = result.serialize()
         # ---------------
 
+        eventId = str(uuid.uuid4()) # for idempotency of message
+        serialized_result['event_id'] = eventId
         serialized_result['user_id'] = user_id
 
         # Kafka automatically converts this dictionary to JSON via your lambda function
         producer.send('expense_service', serialized_result)
-        return jsonify(serialized_result)
+        return jsonify({
+            "status" : "ACCEPTED",
+            "data" : serialized_result
+        }) ,202
     else:
         return jsonify({'error': 'Invalid message format'}), 400
 

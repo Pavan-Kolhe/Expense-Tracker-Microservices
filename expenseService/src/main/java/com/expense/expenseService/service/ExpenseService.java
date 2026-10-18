@@ -10,6 +10,8 @@ import lombok.AllArgsConstructor;
 import org.apache.logging.log4j.util.Strings;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.kafka.core.KafkaTemplate;
 
 import java.util.List;
 import java.util.Objects;
@@ -18,20 +20,40 @@ import java.util.Optional;
 @Service
 public class ExpenseService {
     private final ExpenseRepository expenseRepository;
+    private final KafkaTemplate<Object, Object> kafkaTemplate;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
+    @Value("${spring.kafka.topic-json.name}")
+    private String expenseTopic;
+
     @Autowired
-    ExpenseService(ExpenseRepository expenseRepository){
+    ExpenseService(ExpenseRepository expenseRepository, KafkaTemplate<Object, Object> kafkaTemplate){
         this.expenseRepository = expenseRepository;
+        this.kafkaTemplate = kafkaTemplate;
+
+    }
+
+    public void sendExpenseToKafka(ExpenseDto expenseDto) {
+        // userId is the partition key: guarantees chronological order per user!
+        kafkaTemplate.send(expenseTopic, expenseDto.getUserId(), expenseDto);
     }
 
     public boolean createExpense(ExpenseDto expenseDto){
         setCurrency(expenseDto);
         try{
-            expenseRepository.save(objectMapper.convertValue(expenseDto, Expense.class));
+            Expense expense = objectMapper.convertValue(expenseDto, Expense.class);
+            if (expense.getEventId() == null && expenseDto.getEventId() != null) {
+                expense.setEventId(expenseDto.getEventId());
+            }
+            if (expense.getUserId() == null && expenseDto.getUserId() != null) {
+                expense.setUserId(expenseDto.getUserId());
+            }
+            expenseRepository.save(expense);
             return true;
         }catch(Exception ex){
+            System.err.println("ExpenseService.createExpense FAILED for eventId: " + expenseDto.getEventId() + ", error: " + ex.getMessage());
+            ex.printStackTrace();
             return false;
         }
     }
@@ -39,6 +61,26 @@ public class ExpenseService {
         if(Objects.isNull(expenseDto.getCurrency())){
             expenseDto.setCurrency("inr");
         }
+    }
+
+    public boolean checkEventExist(String eventId){
+        if(eventId == null || eventId.isEmpty()) return false;
+        return expenseRepository.existsByEventId(eventId);
+    }
+
+    public String getEventStatus(String eventId, String userId) {
+        if (eventId == null || eventId.isEmpty()) {
+            return "NOT_FOUND";
+        }
+        Optional<Expense> expenseOpt = expenseRepository.findByEventId(eventId);
+        if (expenseOpt.isPresent()) {
+            Expense expense = expenseOpt.get();
+            if (!expense.getUserId().equals(userId)) {
+                return "FORBIDDEN";
+            }
+            return "COMPLETED";
+        }
+        return "PENDING";
     }
     public boolean updateExpense(ExpenseDto expenseDto){
         setCurrency(expenseDto);
@@ -58,6 +100,7 @@ public class ExpenseService {
         List<Expense> expenseOpt = expenseRepository.findByUserId(userId);
         return objectMapper.convertValue(expenseOpt, new TypeReference<List<ExpenseDto>>() {});
     }
+    
 
 
 

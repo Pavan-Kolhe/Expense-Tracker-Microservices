@@ -45,24 +45,23 @@ public class UserDetailServiceImpl implements UserDetailsService {
 
     public String signupUser(UserInfoDto userInfoDto){
         if(!ValidationUtil.validateUser(userInfoDto)){
-            return null;
+            throw new IllegalArgumentException("Invalid user details: email, password (min 8 chars, 1 uppercase, 1 lowercase, 1 digit, 1 special char), and phone number are required.");
         }
-            userInfoDto.setPassword(passwordEncoder.encode(userInfoDto.getPassword()));
+        if(Objects.nonNull(checkIfUserAlreadyExists(userInfoDto))){
+            throw new IllegalArgumentException("User with username '" + userInfoDto.getUsername() + "' already exists.");
+        }
+        userInfoDto.setPassword(passwordEncoder.encode(userInfoDto.getPassword()));
 
-            if(Objects.nonNull(checkIfUserAlreadyExists(userInfoDto))){
-                return  null;
-            }
+        String userId = UUID.randomUUID().toString();
 
-            String userId = UUID.randomUUID().toString();
-
-            userRepository.save(
-                    new UserInfo(
-                            userId,
-                            userInfoDto.getUsername(),
-                            userInfoDto.getPassword(),
-                            new HashSet<>()
-                    )
-            );
+        userRepository.save(
+                new UserInfo(
+                        userId,
+                        userInfoDto.getUsername(),
+                        userInfoDto.getPassword(),
+                        new HashSet<>()
+                )
+        );
 
         // pushEvent to Queue
         userInfoProducer.sendEventToKafka(userInfoEvent(userInfoDto,userId));

@@ -56,8 +56,7 @@ public class ExpenseDeserializer implements Deserializer<ExpenseDto> {
         try {
             return mapper.readValue(data, ExpenseDto.class);
         } catch (Exception e) {
-            e.printStackTrace();
-            return null;
+            throw new org.apache.kafka.common.errors.SerializationException("Failed to deserialize byte array to ExpenseDto", e);
         }
     }
 

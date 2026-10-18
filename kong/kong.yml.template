@@ -99,3 +99,31 @@ plugins:
     config:
       minute: 100000     # <-- raised from 300, load-testing needs headroom
       policy: local
+
+  # [SECURITY HARDENING: IDOR PREVENTION & ZERO-TRUST IDENTITY]
+  # Runs after JWT verification (priority -1000). Strips any client-provided x-user-id header
+  # and injects the verified subject (username/userId) claim from the authentic JWT payload.
+  - name: post-function
+    config:
+      access:
+        - |
+          pcall(function()
+            local auth = kong.request.get_header("authorization")
+            if auth then
+              local p = auth:match("%.([^%.]+)%.")
+              if p then
+                p = p:gsub("-", "+"):gsub("_", "/")
+                local rem = #p % 4
+                if rem == 2 then p = p .. "==" elseif rem == 3 then p = p .. "=" end
+                local raw = ngx and ngx.decode_base64 and ngx.decode_base64(p)
+                if raw then
+                  local sub = raw:match('"sub"%s*:%s*"([^"]+)"')
+                  if sub then
+                    kong.service.request.set_header("x-user-id", sub)
+                    return
+                  end
+                end
+              end
+            end
+            kong.service.request.set_header("x-user-id", nil)
+          end)

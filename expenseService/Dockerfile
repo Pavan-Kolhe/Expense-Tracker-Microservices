@@ -7,7 +7,7 @@ COPY gradle ./gradle
 COPY src ./src
 
 RUN chmod +x gradlew
-RUN ./gradlew bootJar -x test --no-daemon
+RUN ./gradlew bootJar -x test --no-daemon -Dorg.gradle.jvmargs="-Xmx512m -XX:MaxMetaspaceSize=256m"
 
 # ---- Runtime stage ----
 FROM eclipse-temurin:21-jre

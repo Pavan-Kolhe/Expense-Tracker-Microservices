@@ -15,5 +15,7 @@ public interface ExpenseRepository extends CrudRepository<Expense, Long> {
 
     Optional<Expense> findByUserIdAndExternalId(String userId, String externalId);
 
+    boolean existsByEventId(String eventId);
 
+    Optional<Expense> findByEventId(String eventId);
 }
