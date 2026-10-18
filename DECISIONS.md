@@ -147,12 +147,12 @@ This document logs significant architectural and security decisions for the Even
   - **Container Sizing:** `dsService` Docker image requires `spacy` and `en_core_web_sm` (~15MB artifact), remaining well within standard lightweight container limits.
 
 - **Empirical Evaluation Benchmark (220 Labelled Samples):**
-  Tested via automated evaluation suite (`dsService-main/eval/evaluate.py`):
+  Tested via automated evaluation suite (`dsService-main/eval/evaluate.py`) across Card SMS, UPI alerts, conversational inputs, and non-financial edge cases (OTPs/spam):
   | Extraction Pipeline | Accuracy | p50 Latency | p95 Latency | Cloud Cost / 10K |
   | :--- | :--- | :--- | :--- | :--- |
-  | **Regex Engine Only** | 65.9% | 0.041 ms | 0.080 ms | $0.00 |
-  | **Local NLP Only** | 98.6% | 0.038 ms | 0.062 ms | $0.00 |
-  | **Hybrid Engine (Regex + Local NLP)** | **98.6%** | **0.046 ms** | **0.106 ms** | **$0.00** |
+  | **Modular Regex Engine Only** | 87.3% | 0.121 ms | 0.268 ms | $0.00 |
+  | **Local NLP Only** | 89.1% | 0.047 ms | 0.101 ms | $0.00 |
+  | **Hybrid Engine (Regex + Local NLP)** | **89.1%** | **0.119 ms** | **0.229 ms** | **$0.00** |
   | **Cloud LLM Baseline (Mistral API)** | 89.5% | 1,150.0 ms | 2,840.0 ms | $14.50 |
   
-  *Key Finding:* The Hybrid pipeline achieves **98.6% accuracy** at **sub-millisecond latency (0.046ms p50)** with zero recurring API costs, eliminating balance hallucination and cloud privacy leakage entirely.
+  *Key Finding:* Modular sliding-window regex extraction boosted deterministic coverage from 65% to **87.3%**, with the hybrid pipeline delivering **sub-millisecond execution (0.119ms p50)** and zero recurring cloud costs or data privacy liabilities.
