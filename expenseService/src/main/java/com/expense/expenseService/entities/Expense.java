@@ -50,6 +50,21 @@ public class Expense {
     @Column(name = "currency")
     private String currency;
 
+    @Column(name = "category")
+    private String category;
+
+    @Column(name = "transaction_type")
+    private String transactionType;
+
+    @Column(name = "payment_mode")
+    private String paymentMode;
+
+    @Column(name = "account_ref")
+    private String accountRef;
+
+    @Column(name = "bank_name")
+    private String bankName;
+
     @JsonProperty(value = "created_at")
     private Timestamp createdAt;
 

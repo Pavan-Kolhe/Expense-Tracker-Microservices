@@ -1,0 +1,3032 @@
+[
+  {
+    "id": "card_1",
+    "raw_text": "Alert: Rs.5144.11 debited from AXIS Bank card XX7466 at Flipkart on 18-Oct-26. Avail Bal: INR 49965.12.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 5144.11,
+      "currency": "INR",
+      "merchant": "Flipkart",
+      "category": "Shopping",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX7466",
+      "bank_name": "AXIS"
+    }
+  },
+  {
+    "id": "card_2",
+    "raw_text": "KOTAK Bank: Transaction of INR 3335.8 successful on card XX6105 at Decathlon.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 3335.8,
+      "currency": "INR",
+      "merchant": "Decathlon",
+      "category": "Sports",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX6105",
+      "bank_name": "KOTAK"
+    }
+  },
+  {
+    "id": "card_3",
+    "raw_text": "ICICI Bank: Transaction of INR 1777.66 successful on card XX9606 at Apollo Pharmacy.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 1777.66,
+      "currency": "INR",
+      "merchant": "Apollo Pharmacy",
+      "category": "Healthcare",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX9606",
+      "bank_name": "ICICI"
+    }
+  },
+  {
+    "id": "card_4",
+    "raw_text": "Transaction alert: Rs.5235.01 spent on SBI Debit Card ending 2318 at Flipkart.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 5235.01,
+      "currency": "INR",
+      "merchant": "Flipkart",
+      "category": "Shopping",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX2318",
+      "bank_name": "SBI"
+    }
+  },
+  {
+    "id": "card_5",
+    "raw_text": "Your PNB credit card ending 2026 was spent for Rs 1066.19 at Amazon. Avl limit: Rs 12742.78.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 1066.19,
+      "currency": "INR",
+      "merchant": "Amazon",
+      "category": "Shopping",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX2026",
+      "bank_name": "PNB"
+    }
+  },
+  {
+    "id": "card_6",
+    "raw_text": "PNB Bank: Transaction of INR 656.52 successful on card XX1770 at Swiggy.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 656.52,
+      "currency": "INR",
+      "merchant": "Swiggy",
+      "category": "Food & Dining",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX1770",
+      "bank_name": "PNB"
+    }
+  },
+  {
+    "id": "card_7",
+    "raw_text": "Transaction alert: Rs.5927.6 spent on AXIS Debit Card ending 5008 at Blinkit.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 5927.6,
+      "currency": "INR",
+      "merchant": "Blinkit",
+      "category": "Groceries",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX5008",
+      "bank_name": "AXIS"
+    }
+  },
+  {
+    "id": "card_8",
+    "raw_text": "INR 507.65 spent on your PNB Card 7786 at Ola on 18-Oct-26. Bal: 25794.65.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 507.65,
+      "currency": "INR",
+      "merchant": "Ola",
+      "category": "Transportation",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX7786",
+      "bank_name": "PNB"
+    }
+  },
+  {
+    "id": "card_9",
+    "raw_text": "Alert: Rs.4729.92 debited from PNB Bank card XX5131 at Flipkart on 18-Oct-26. Avail Bal: INR 69809.33.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 4729.92,
+      "currency": "INR",
+      "merchant": "Flipkart",
+      "category": "Shopping",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX5131",
+      "bank_name": "PNB"
+    }
+  },
+  {
+    "id": "card_10",
+    "raw_text": "Your ICICI credit card ending 3324 was spent for Rs 2461.38 at Uber. Avl limit: Rs 46398.51.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 2461.38,
+      "currency": "INR",
+      "merchant": "Uber",
+      "category": "Transportation",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX3324",
+      "bank_name": "ICICI"
+    }
+  },
+  {
+    "id": "card_11",
+    "raw_text": "INR 3359.07 spent on your PNB Card 4815 at Flipkart on 18-Oct-26. Bal: 84959.76.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 3359.07,
+      "currency": "INR",
+      "merchant": "Flipkart",
+      "category": "Shopping",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX4815",
+      "bank_name": "PNB"
+    }
+  },
+  {
+    "id": "card_12",
+    "raw_text": "Transaction alert: Rs.2268.34 spent on KOTAK Debit Card ending 8895 at Apollo Pharmacy.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 2268.34,
+      "currency": "INR",
+      "merchant": "Apollo Pharmacy",
+      "category": "Healthcare",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX8895",
+      "bank_name": "KOTAK"
+    }
+  },
+  {
+    "id": "card_13",
+    "raw_text": "INR 239.74 spent on your AXIS Card 4077 at Flipkart on 18-Oct-26. Bal: 82476.84.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 239.74,
+      "currency": "INR",
+      "merchant": "Flipkart",
+      "category": "Shopping",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX4077",
+      "bank_name": "AXIS"
+    }
+  },
+  {
+    "id": "card_14",
+    "raw_text": "PNB Bank: Transaction of INR 987.27 successful on card XX2161 at Swiggy.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 987.27,
+      "currency": "INR",
+      "merchant": "Swiggy",
+      "category": "Food & Dining",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX2161",
+      "bank_name": "PNB"
+    }
+  },
+  {
+    "id": "card_15",
+    "raw_text": "Your AXIS credit card ending 7201 was spent for Rs 460.21 at Netflix. Avl limit: Rs 74585.76.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 460.21,
+      "currency": "INR",
+      "merchant": "Netflix",
+      "category": "Entertainment",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX7201",
+      "bank_name": "AXIS"
+    }
+  },
+  {
+    "id": "card_16",
+    "raw_text": "AXIS Bank: Transaction of INR 4198.99 successful on card XX8968 at Apollo Pharmacy.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 4198.99,
+      "currency": "INR",
+      "merchant": "Apollo Pharmacy",
+      "category": "Healthcare",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX8968",
+      "bank_name": "AXIS"
+    }
+  },
+  {
+    "id": "card_17",
+    "raw_text": "Alert: Rs.2253.38 debited from ICICI Bank card XX4963 at Netflix on 18-Oct-26. Avail Bal: INR 69333.9.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 2253.38,
+      "currency": "INR",
+      "merchant": "Netflix",
+      "category": "Entertainment",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX4963",
+      "bank_name": "ICICI"
+    }
+  },
+  {
+    "id": "card_18",
+    "raw_text": "INR 4749.88 spent on your KOTAK Card 5368 at Uber on 18-Oct-26. Bal: 33522.06.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 4749.88,
+      "currency": "INR",
+      "merchant": "Uber",
+      "category": "Transportation",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX5368",
+      "bank_name": "KOTAK"
+    }
+  },
+  {
+    "id": "card_19",
+    "raw_text": "INR 7372.59 spent on your SBI Card 8765 at Blinkit on 18-Oct-26. Bal: 33728.73.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 7372.59,
+      "currency": "INR",
+      "merchant": "Blinkit",
+      "category": "Groceries",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX8765",
+      "bank_name": "SBI"
+    }
+  },
+  {
+    "id": "card_20",
+    "raw_text": "Your HDFC credit card ending 5830 was spent for Rs 6621.36 at Starbucks. Avl limit: Rs 82058.97.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 6621.36,
+      "currency": "INR",
+      "merchant": "Starbucks",
+      "category": "Food & Dining",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX5830",
+      "bank_name": "HDFC"
+    }
+  },
+  {
+    "id": "card_21",
+    "raw_text": "INR 4393.22 spent on your BOB Card 2570 at BookMyShow on 18-Oct-26. Bal: 47752.86.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 4393.22,
+      "currency": "INR",
+      "merchant": "BookMyShow",
+      "category": "Entertainment",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX2570",
+      "bank_name": "BOB"
+    }
+  },
+  {
+    "id": "card_22",
+    "raw_text": "Your PNB credit card ending 6182 was spent for Rs 352.29 at Amazon. Avl limit: Rs 24831.98.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 352.29,
+      "currency": "INR",
+      "merchant": "Amazon",
+      "category": "Shopping",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX6182",
+      "bank_name": "PNB"
+    }
+  },
+  {
+    "id": "card_23",
+    "raw_text": "Transaction alert: Rs.6805.73 spent on KOTAK Debit Card ending 2423 at Zepto.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 6805.73,
+      "currency": "INR",
+      "merchant": "Zepto",
+      "category": "Groceries",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX2423",
+      "bank_name": "KOTAK"
+    }
+  },
+  {
+    "id": "card_24",
+    "raw_text": "Alert: Rs.5460.84 debited from ICICI Bank card XX8600 at Uber on 18-Oct-26. Avail Bal: INR 42686.01.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 5460.84,
+      "currency": "INR",
+      "merchant": "Uber",
+      "category": "Transportation",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX8600",
+      "bank_name": "ICICI"
+    }
+  },
+  {
+    "id": "card_25",
+    "raw_text": "Alert: Rs.821.88 debited from KOTAK Bank card XX2501 at Reliance Fresh on 18-Oct-26. Avail Bal: INR 20986.98.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 821.88,
+      "currency": "INR",
+      "merchant": "Reliance Fresh",
+      "category": "Groceries",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX2501",
+      "bank_name": "KOTAK"
+    }
+  },
+  {
+    "id": "card_26",
+    "raw_text": "Your SBI credit card ending 9349 was spent for Rs 4160.94 at BookMyShow. Avl limit: Rs 80120.32.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 4160.94,
+      "currency": "INR",
+      "merchant": "BookMyShow",
+      "category": "Entertainment",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX9349",
+      "bank_name": "SBI"
+    }
+  },
+  {
+    "id": "card_27",
+    "raw_text": "Alert: Rs.7102.32 debited from AXIS Bank card XX4071 at Ola on 18-Oct-26. Avail Bal: INR 74443.96.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 7102.32,
+      "currency": "INR",
+      "merchant": "Ola",
+      "category": "Transportation",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX4071",
+      "bank_name": "AXIS"
+    }
+  },
+  {
+    "id": "card_28",
+    "raw_text": "Transaction alert: Rs.7247.57 spent on PNB Debit Card ending 4705 at Decathlon.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 7247.57,
+      "currency": "INR",
+      "merchant": "Decathlon",
+      "category": "Sports",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX4705",
+      "bank_name": "PNB"
+    }
+  },
+  {
+    "id": "card_29",
+    "raw_text": "Alert: Rs.5667.64 debited from PNB Bank card XX4972 at Uber on 18-Oct-26. Avail Bal: INR 32117.48.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 5667.64,
+      "currency": "INR",
+      "merchant": "Uber",
+      "category": "Transportation",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX4972",
+      "bank_name": "PNB"
+    }
+  },
+  {
+    "id": "card_30",
+    "raw_text": "Alert: Rs.4597.15 debited from KOTAK Bank card XX1352 at Zepto on 18-Oct-26. Avail Bal: INR 40268.46.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 4597.15,
+      "currency": "INR",
+      "merchant": "Zepto",
+      "category": "Groceries",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX1352",
+      "bank_name": "KOTAK"
+    }
+  },
+  {
+    "id": "card_31",
+    "raw_text": "Transaction alert: Rs.3860.33 spent on AXIS Debit Card ending 1531 at Swiggy.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 3860.33,
+      "currency": "INR",
+      "merchant": "Swiggy",
+      "category": "Food & Dining",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX1531",
+      "bank_name": "AXIS"
+    }
+  },
+  {
+    "id": "card_32",
+    "raw_text": "Your AXIS credit card ending 6109 was spent for Rs 7017.86 at Amazon. Avl limit: Rs 50380.72.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 7017.86,
+      "currency": "INR",
+      "merchant": "Amazon",
+      "category": "Shopping",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX6109",
+      "bank_name": "AXIS"
+    }
+  },
+  {
+    "id": "card_33",
+    "raw_text": "Alert: Rs.7266.57 debited from BOB Bank card XX2964 at Netflix on 18-Oct-26. Avail Bal: INR 23798.7.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 7266.57,
+      "currency": "INR",
+      "merchant": "Netflix",
+      "category": "Entertainment",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX2964",
+      "bank_name": "BOB"
+    }
+  },
+  {
+    "id": "card_34",
+    "raw_text": "SBI Bank: Transaction of INR 1524.86 successful on card XX2115 at Zomato.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 1524.86,
+      "currency": "INR",
+      "merchant": "Zomato",
+      "category": "Food & Dining",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX2115",
+      "bank_name": "SBI"
+    }
+  },
+  {
+    "id": "card_35",
+    "raw_text": "Your PNB credit card ending 4417 was spent for Rs 251.43 at Decathlon. Avl limit: Rs 63869.05.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 251.43,
+      "currency": "INR",
+      "merchant": "Decathlon",
+      "category": "Sports",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX4417",
+      "bank_name": "PNB"
+    }
+  },
+  {
+    "id": "card_36",
+    "raw_text": "Alert: Rs.3725.34 debited from PNB Bank card XX9923 at Shell Petrol on 18-Oct-26. Avail Bal: INR 79764.39.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 3725.34,
+      "currency": "INR",
+      "merchant": "Shell Petrol",
+      "category": "Fuel",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX9923",
+      "bank_name": "PNB"
+    }
+  },
+  {
+    "id": "card_37",
+    "raw_text": "INR 1528.94 spent on your SBI Card 7249 at Zepto on 18-Oct-26. Bal: 54543.0.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 1528.94,
+      "currency": "INR",
+      "merchant": "Zepto",
+      "category": "Groceries",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX7249",
+      "bank_name": "SBI"
+    }
+  },
+  {
+    "id": "card_38",
+    "raw_text": "Your AXIS credit card ending 9077 was spent for Rs 3631.81 at Ola. Avl limit: Rs 17450.6.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 3631.81,
+      "currency": "INR",
+      "merchant": "Ola",
+      "category": "Transportation",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX9077",
+      "bank_name": "AXIS"
+    }
+  },
+  {
+    "id": "card_39",
+    "raw_text": "Alert: Rs.3481.71 debited from KOTAK Bank card XX4653 at Reliance Fresh on 18-Oct-26. Avail Bal: INR 82056.53.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 3481.71,
+      "currency": "INR",
+      "merchant": "Reliance Fresh",
+      "category": "Groceries",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX4653",
+      "bank_name": "KOTAK"
+    }
+  },
+  {
+    "id": "card_40",
+    "raw_text": "Your ICICI credit card ending 7342 was spent for Rs 64.92 at BookMyShow. Avl limit: Rs 43871.34.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 64.92,
+      "currency": "INR",
+      "merchant": "BookMyShow",
+      "category": "Entertainment",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX7342",
+      "bank_name": "ICICI"
+    }
+  },
+  {
+    "id": "card_41",
+    "raw_text": "Transaction alert: Rs.6057.7 spent on AXIS Debit Card ending 7540 at Netflix.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 6057.7,
+      "currency": "INR",
+      "merchant": "Netflix",
+      "category": "Entertainment",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX7540",
+      "bank_name": "AXIS"
+    }
+  },
+  {
+    "id": "card_42",
+    "raw_text": "Alert: Rs.2245.19 debited from BOB Bank card XX2499 at Blinkit on 18-Oct-26. Avail Bal: INR 44812.35.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 2245.19,
+      "currency": "INR",
+      "merchant": "Blinkit",
+      "category": "Groceries",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX2499",
+      "bank_name": "BOB"
+    }
+  },
+  {
+    "id": "card_43",
+    "raw_text": "KOTAK Bank: Transaction of INR 4320.63 successful on card XX4483 at Starbucks.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 4320.63,
+      "currency": "INR",
+      "merchant": "Starbucks",
+      "category": "Food & Dining",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX4483",
+      "bank_name": "KOTAK"
+    }
+  },
+  {
+    "id": "card_44",
+    "raw_text": "Your HDFC credit card ending 4697 was spent for Rs 4368.74 at BookMyShow. Avl limit: Rs 43657.96.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 4368.74,
+      "currency": "INR",
+      "merchant": "BookMyShow",
+      "category": "Entertainment",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX4697",
+      "bank_name": "HDFC"
+    }
+  },
+  {
+    "id": "card_45",
+    "raw_text": "Your PNB credit card ending 9221 was spent for Rs 5272.37 at Ola. Avl limit: Rs 44517.14.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 5272.37,
+      "currency": "INR",
+      "merchant": "Ola",
+      "category": "Transportation",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX9221",
+      "bank_name": "PNB"
+    }
+  },
+  {
+    "id": "card_46",
+    "raw_text": "Alert: Rs.4687.78 debited from AXIS Bank card XX8872 at BookMyShow on 18-Oct-26. Avail Bal: INR 37152.27.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 4687.78,
+      "currency": "INR",
+      "merchant": "BookMyShow",
+      "category": "Entertainment",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX8872",
+      "bank_name": "AXIS"
+    }
+  },
+  {
+    "id": "card_47",
+    "raw_text": "Your SBI credit card ending 4870 was spent for Rs 7054.03 at Netflix. Avl limit: Rs 43017.59.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 7054.03,
+      "currency": "INR",
+      "merchant": "Netflix",
+      "category": "Entertainment",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX4870",
+      "bank_name": "SBI"
+    }
+  },
+  {
+    "id": "card_48",
+    "raw_text": "Transaction alert: Rs.1929.78 spent on SBI Debit Card ending 4155 at Blinkit.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 1929.78,
+      "currency": "INR",
+      "merchant": "Blinkit",
+      "category": "Groceries",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX4155",
+      "bank_name": "SBI"
+    }
+  },
+  {
+    "id": "card_49",
+    "raw_text": "INR 624.87 spent on your PNB Card 1648 at Zomato on 18-Oct-26. Bal: 69725.4.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 624.87,
+      "currency": "INR",
+      "merchant": "Zomato",
+      "category": "Food & Dining",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX1648",
+      "bank_name": "PNB"
+    }
+  },
+  {
+    "id": "card_50",
+    "raw_text": "BOB Bank: Transaction of INR 963.63 successful on card XX9322 at Ola.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 963.63,
+      "currency": "INR",
+      "merchant": "Ola",
+      "category": "Transportation",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX9322",
+      "bank_name": "BOB"
+    }
+  },
+  {
+    "id": "card_51",
+    "raw_text": "Your PNB credit card ending 8269 was spent for Rs 4922.77 at Ola. Avl limit: Rs 83304.13.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 4922.77,
+      "currency": "INR",
+      "merchant": "Ola",
+      "category": "Transportation",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX8269",
+      "bank_name": "PNB"
+    }
+  },
+  {
+    "id": "card_52",
+    "raw_text": "BOB Bank: Transaction of INR 5553.36 successful on card XX2257 at Apollo Pharmacy.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 5553.36,
+      "currency": "INR",
+      "merchant": "Apollo Pharmacy",
+      "category": "Healthcare",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX2257",
+      "bank_name": "BOB"
+    }
+  },
+  {
+    "id": "card_53",
+    "raw_text": "BOB Bank: Transaction of INR 898.94 successful on card XX3602 at Shell Petrol.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 898.94,
+      "currency": "INR",
+      "merchant": "Shell Petrol",
+      "category": "Fuel",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX3602",
+      "bank_name": "BOB"
+    }
+  },
+  {
+    "id": "card_54",
+    "raw_text": "INR 4808.75 spent on your AXIS Card 7169 at BookMyShow on 18-Oct-26. Bal: 37205.27.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 4808.75,
+      "currency": "INR",
+      "merchant": "BookMyShow",
+      "category": "Entertainment",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX7169",
+      "bank_name": "AXIS"
+    }
+  },
+  {
+    "id": "card_55",
+    "raw_text": "Transaction alert: Rs.6355.28 spent on ICICI Debit Card ending 2661 at Uber.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 6355.28,
+      "currency": "INR",
+      "merchant": "Uber",
+      "category": "Transportation",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX2661",
+      "bank_name": "ICICI"
+    }
+  },
+  {
+    "id": "card_56",
+    "raw_text": "Transaction alert: Rs.531.81 spent on ICICI Debit Card ending 7247 at Starbucks.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 531.81,
+      "currency": "INR",
+      "merchant": "Starbucks",
+      "category": "Food & Dining",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX7247",
+      "bank_name": "ICICI"
+    }
+  },
+  {
+    "id": "card_57",
+    "raw_text": "HDFC Bank: Transaction of INR 3188.85 successful on card XX5178 at Flipkart.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 3188.85,
+      "currency": "INR",
+      "merchant": "Flipkart",
+      "category": "Shopping",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX5178",
+      "bank_name": "HDFC"
+    }
+  },
+  {
+    "id": "card_58",
+    "raw_text": "Alert: Rs.3762.45 debited from KOTAK Bank card XX8161 at Amazon on 18-Oct-26. Avail Bal: INR 22748.22.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 3762.45,
+      "currency": "INR",
+      "merchant": "Amazon",
+      "category": "Shopping",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX8161",
+      "bank_name": "KOTAK"
+    }
+  },
+  {
+    "id": "card_59",
+    "raw_text": "Alert: Rs.519.87 debited from HDFC Bank card XX3042 at Amazon on 18-Oct-26. Avail Bal: INR 69701.55.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 519.87,
+      "currency": "INR",
+      "merchant": "Amazon",
+      "category": "Shopping",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX3042",
+      "bank_name": "HDFC"
+    }
+  },
+  {
+    "id": "card_60",
+    "raw_text": "Your BOB credit card ending 5000 was spent for Rs 6221.25 at Reliance Fresh. Avl limit: Rs 84175.8.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 6221.25,
+      "currency": "INR",
+      "merchant": "Reliance Fresh",
+      "category": "Groceries",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX5000",
+      "bank_name": "BOB"
+    }
+  },
+  {
+    "id": "card_61",
+    "raw_text": "Your ICICI credit card ending 5318 was spent for Rs 1344.67 at Blinkit. Avl limit: Rs 37346.4.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 1344.67,
+      "currency": "INR",
+      "merchant": "Blinkit",
+      "category": "Groceries",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX5318",
+      "bank_name": "ICICI"
+    }
+  },
+  {
+    "id": "card_62",
+    "raw_text": "ICICI Bank: Transaction of INR 2910.24 successful on card XX5648 at BookMyShow.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 2910.24,
+      "currency": "INR",
+      "merchant": "BookMyShow",
+      "category": "Entertainment",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX5648",
+      "bank_name": "ICICI"
+    }
+  },
+  {
+    "id": "card_63",
+    "raw_text": "Your ICICI credit card ending 8491 was spent for Rs 707.65 at Ola. Avl limit: Rs 63876.1.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 707.65,
+      "currency": "INR",
+      "merchant": "Ola",
+      "category": "Transportation",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX8491",
+      "bank_name": "ICICI"
+    }
+  },
+  {
+    "id": "card_64",
+    "raw_text": "Alert: Rs.4353.58 debited from ICICI Bank card XX6175 at Shell Petrol on 18-Oct-26. Avail Bal: INR 74052.16.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 4353.58,
+      "currency": "INR",
+      "merchant": "Shell Petrol",
+      "category": "Fuel",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX6175",
+      "bank_name": "ICICI"
+    }
+  },
+  {
+    "id": "card_65",
+    "raw_text": "KOTAK Bank: Transaction of INR 7013.4 successful on card XX1587 at Uber.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 7013.4,
+      "currency": "INR",
+      "merchant": "Uber",
+      "category": "Transportation",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX1587",
+      "bank_name": "KOTAK"
+    }
+  },
+  {
+    "id": "card_66",
+    "raw_text": "Your KOTAK credit card ending 8399 was spent for Rs 4810.13 at Blinkit. Avl limit: Rs 67935.53.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 4810.13,
+      "currency": "INR",
+      "merchant": "Blinkit",
+      "category": "Groceries",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX8399",
+      "bank_name": "KOTAK"
+    }
+  },
+  {
+    "id": "card_67",
+    "raw_text": "Transaction alert: Rs.7495.81 spent on KOTAK Debit Card ending 2194 at Shell Petrol.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 7495.81,
+      "currency": "INR",
+      "merchant": "Shell Petrol",
+      "category": "Fuel",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX2194",
+      "bank_name": "KOTAK"
+    }
+  },
+  {
+    "id": "card_68",
+    "raw_text": "INR 4013.3 spent on your BOB Card 7244 at Apollo Pharmacy on 18-Oct-26. Bal: 59730.02.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 4013.3,
+      "currency": "INR",
+      "merchant": "Apollo Pharmacy",
+      "category": "Healthcare",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX7244",
+      "bank_name": "BOB"
+    }
+  },
+  {
+    "id": "card_69",
+    "raw_text": "Alert: Rs.6075.38 debited from PNB Bank card XX1478 at Apollo Pharmacy on 18-Oct-26. Avail Bal: INR 70228.74.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 6075.38,
+      "currency": "INR",
+      "merchant": "Apollo Pharmacy",
+      "category": "Healthcare",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX1478",
+      "bank_name": "PNB"
+    }
+  },
+  {
+    "id": "card_70",
+    "raw_text": "INR 4768.19 spent on your HDFC Card 9066 at Reliance Fresh on 18-Oct-26. Bal: 62122.26.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 4768.19,
+      "currency": "INR",
+      "merchant": "Reliance Fresh",
+      "category": "Groceries",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX9066",
+      "bank_name": "HDFC"
+    }
+  },
+  {
+    "id": "card_71",
+    "raw_text": "Your HDFC credit card ending 3677 was spent for Rs 4505.37 at Starbucks. Avl limit: Rs 38325.97.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 4505.37,
+      "currency": "INR",
+      "merchant": "Starbucks",
+      "category": "Food & Dining",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX3677",
+      "bank_name": "HDFC"
+    }
+  },
+  {
+    "id": "card_72",
+    "raw_text": "INR 1222.63 spent on your ICICI Card 6726 at Decathlon on 18-Oct-26. Bal: 54894.45.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 1222.63,
+      "currency": "INR",
+      "merchant": "Decathlon",
+      "category": "Sports",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX6726",
+      "bank_name": "ICICI"
+    }
+  },
+  {
+    "id": "card_73",
+    "raw_text": "Your AXIS credit card ending 3725 was spent for Rs 4111.93 at Starbucks. Avl limit: Rs 48280.43.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 4111.93,
+      "currency": "INR",
+      "merchant": "Starbucks",
+      "category": "Food & Dining",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX3725",
+      "bank_name": "AXIS"
+    }
+  },
+  {
+    "id": "card_74",
+    "raw_text": "ICICI Bank: Transaction of INR 2993.28 successful on card XX1924 at Apollo Pharmacy.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 2993.28,
+      "currency": "INR",
+      "merchant": "Apollo Pharmacy",
+      "category": "Healthcare",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX1924",
+      "bank_name": "ICICI"
+    }
+  },
+  {
+    "id": "card_75",
+    "raw_text": "ICICI Bank: Transaction of INR 525.69 successful on card XX6926 at Flipkart.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 525.69,
+      "currency": "INR",
+      "merchant": "Flipkart",
+      "category": "Shopping",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CARD",
+      "account_ref": "XX6926",
+      "bank_name": "ICICI"
+    }
+  },
+  {
+    "id": "upi_1",
+    "raw_text": "Paid INR 1684.16 to Ola (ola@oksbi) using UPI on 18-Oct from SBI A/c XX5345.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 1684.16,
+      "currency": "INR",
+      "merchant": "Ola",
+      "category": "Transportation",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX5345",
+      "bank_name": "SBI"
+    }
+  },
+  {
+    "id": "upi_2",
+    "raw_text": "Your A/c 7594 debited by INR 1837.1 towards UPI payment to Apollo Pharmacy. Info: UPI/395589322072.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 1837.1,
+      "currency": "INR",
+      "merchant": "Apollo Pharmacy",
+      "category": "Healthcare",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX7594",
+      "bank_name": "SBI"
+    }
+  },
+  {
+    "id": "upi_3",
+    "raw_text": "Your A/c 8640 debited by INR 1663.86 towards UPI payment to Uber. Info: UPI/654805775060.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 1663.86,
+      "currency": "INR",
+      "merchant": "Uber",
+      "category": "Transportation",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX8640",
+      "bank_name": "PNB"
+    }
+  },
+  {
+    "id": "upi_4",
+    "raw_text": "Money transferred: Rs.1038.84 debited from A/C 3000 to VPA Reliance Fresh@upi.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 1038.84,
+      "currency": "INR",
+      "merchant": "Reliance Fresh",
+      "category": "Groceries",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX3000",
+      "bank_name": "PNB"
+    }
+  },
+  {
+    "id": "upi_5",
+    "raw_text": "Your A/c 5507 debited by INR 1873.28 towards UPI payment to Decathlon. Info: UPI/577298272878.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 1873.28,
+      "currency": "INR",
+      "merchant": "Decathlon",
+      "category": "Sports",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX5507",
+      "bank_name": "BOB"
+    }
+  },
+  {
+    "id": "upi_6",
+    "raw_text": "UPI payment of Rs 209.96 to Zomato successful from ICICI account ending 9622.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 209.96,
+      "currency": "INR",
+      "merchant": "Zomato",
+      "category": "Food & Dining",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX9622",
+      "bank_name": "ICICI"
+    }
+  },
+  {
+    "id": "upi_7",
+    "raw_text": "Your A/c 1802 debited by INR 1862.41 towards UPI payment to Uber. Info: UPI/916864288282.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 1862.41,
+      "currency": "INR",
+      "merchant": "Uber",
+      "category": "Transportation",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX1802",
+      "bank_name": "AXIS"
+    }
+  },
+  {
+    "id": "upi_8",
+    "raw_text": "UPI payment of Rs 1568.33 to Zepto successful from PNB account ending 9980.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 1568.33,
+      "currency": "INR",
+      "merchant": "Zepto",
+      "category": "Groceries",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX9980",
+      "bank_name": "PNB"
+    }
+  },
+  {
+    "id": "upi_9",
+    "raw_text": "Sent Rs.2456.75 from PNB Bank A/c XX3136 to Flipkart via UPI ref 193474530652. Avail Bal Rs.13038.89.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 2456.75,
+      "currency": "INR",
+      "merchant": "Flipkart",
+      "category": "Shopping",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX3136",
+      "bank_name": "PNB"
+    }
+  },
+  {
+    "id": "upi_10",
+    "raw_text": "Sent Rs.304.55 from BOB Bank A/c XX9849 to Ola via UPI ref 947391278239. Avail Bal Rs.19483.98.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 304.55,
+      "currency": "INR",
+      "merchant": "Ola",
+      "category": "Transportation",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX9849",
+      "bank_name": "BOB"
+    }
+  },
+  {
+    "id": "upi_11",
+    "raw_text": "Your A/c 2508 debited by INR 543.5 towards UPI payment to Uber. Info: UPI/120548465646.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 543.5,
+      "currency": "INR",
+      "merchant": "Uber",
+      "category": "Transportation",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX2508",
+      "bank_name": "SBI"
+    }
+  },
+  {
+    "id": "upi_12",
+    "raw_text": "Your A/c 7042 debited by INR 2710.62 towards UPI payment to Uber. Info: UPI/764577904650.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 2710.62,
+      "currency": "INR",
+      "merchant": "Uber",
+      "category": "Transportation",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX7042",
+      "bank_name": "ICICI"
+    }
+  },
+  {
+    "id": "upi_13",
+    "raw_text": "Your A/c 6505 debited by INR 2557.04 towards UPI payment to Swiggy. Info: UPI/380082467333.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 2557.04,
+      "currency": "INR",
+      "merchant": "Swiggy",
+      "category": "Food & Dining",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX6505",
+      "bank_name": "AXIS"
+    }
+  },
+  {
+    "id": "upi_14",
+    "raw_text": "Your A/c 3088 debited by INR 1173.14 towards UPI payment to Apollo Pharmacy. Info: UPI/132895610233.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 1173.14,
+      "currency": "INR",
+      "merchant": "Apollo Pharmacy",
+      "category": "Healthcare",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX3088",
+      "bank_name": "AXIS"
+    }
+  },
+  {
+    "id": "upi_15",
+    "raw_text": "UPI payment of Rs 827.28 to Amazon successful from HDFC account ending 2180.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 827.28,
+      "currency": "INR",
+      "merchant": "Amazon",
+      "category": "Shopping",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX2180",
+      "bank_name": "HDFC"
+    }
+  },
+  {
+    "id": "upi_16",
+    "raw_text": "Money transferred: Rs.218.7 debited from A/C 5689 to VPA Amazon@upi.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 218.7,
+      "currency": "INR",
+      "merchant": "Amazon",
+      "category": "Shopping",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX5689",
+      "bank_name": "ICICI"
+    }
+  },
+  {
+    "id": "upi_17",
+    "raw_text": "Paid INR 794.37 to Amazon (amazon@okaxis) using UPI on 18-Oct from AXIS A/c XX7109.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 794.37,
+      "currency": "INR",
+      "merchant": "Amazon",
+      "category": "Shopping",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX7109",
+      "bank_name": "AXIS"
+    }
+  },
+  {
+    "id": "upi_18",
+    "raw_text": "Paid INR 1027.19 to Zepto (zepto@okhdfc) using UPI on 18-Oct from HDFC A/c XX7593.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 1027.19,
+      "currency": "INR",
+      "merchant": "Zepto",
+      "category": "Groceries",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX7593",
+      "bank_name": "HDFC"
+    }
+  },
+  {
+    "id": "upi_19",
+    "raw_text": "Your A/c 1535 debited by INR 964.81 towards UPI payment to Amazon. Info: UPI/172310537183.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 964.81,
+      "currency": "INR",
+      "merchant": "Amazon",
+      "category": "Shopping",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX1535",
+      "bank_name": "AXIS"
+    }
+  },
+  {
+    "id": "upi_20",
+    "raw_text": "Your A/c 9770 debited by INR 2762.54 towards UPI payment to Shell Petrol. Info: UPI/667933131844.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 2762.54,
+      "currency": "INR",
+      "merchant": "Shell Petrol",
+      "category": "Fuel",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX9770",
+      "bank_name": "AXIS"
+    }
+  },
+  {
+    "id": "upi_21",
+    "raw_text": "UPI payment of Rs 2498.86 to BookMyShow successful from BOB account ending 4153.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 2498.86,
+      "currency": "INR",
+      "merchant": "BookMyShow",
+      "category": "Entertainment",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX4153",
+      "bank_name": "BOB"
+    }
+  },
+  {
+    "id": "upi_22",
+    "raw_text": "Sent Rs.1844.87 from SBI Bank A/c XX7798 to Zomato via UPI ref 593826671441. Avail Bal Rs.42738.59.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 1844.87,
+      "currency": "INR",
+      "merchant": "Zomato",
+      "category": "Food & Dining",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX7798",
+      "bank_name": "SBI"
+    }
+  },
+  {
+    "id": "upi_23",
+    "raw_text": "Your A/c 2513 debited by INR 2363.24 towards UPI payment to Decathlon. Info: UPI/522858219888.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 2363.24,
+      "currency": "INR",
+      "merchant": "Decathlon",
+      "category": "Sports",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX2513",
+      "bank_name": "AXIS"
+    }
+  },
+  {
+    "id": "upi_24",
+    "raw_text": "Sent Rs.950.36 from ICICI Bank A/c XX8910 to Starbucks via UPI ref 877005507918. Avail Bal Rs.15334.87.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 950.36,
+      "currency": "INR",
+      "merchant": "Starbucks",
+      "category": "Food & Dining",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX8910",
+      "bank_name": "ICICI"
+    }
+  },
+  {
+    "id": "upi_25",
+    "raw_text": "Paid INR 2195.95 to Zomato (zomato@okaxis) using UPI on 18-Oct from AXIS A/c XX1018.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 2195.95,
+      "currency": "INR",
+      "merchant": "Zomato",
+      "category": "Food & Dining",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX1018",
+      "bank_name": "AXIS"
+    }
+  },
+  {
+    "id": "upi_26",
+    "raw_text": "Your A/c 9158 debited by INR 2604.72 towards UPI payment to Zepto. Info: UPI/573327858696.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 2604.72,
+      "currency": "INR",
+      "merchant": "Zepto",
+      "category": "Groceries",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX9158",
+      "bank_name": "SBI"
+    }
+  },
+  {
+    "id": "upi_27",
+    "raw_text": "Paid INR 801.41 to BookMyShow (bookmyshow@okpnb) using UPI on 18-Oct from PNB A/c XX1346.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 801.41,
+      "currency": "INR",
+      "merchant": "BookMyShow",
+      "category": "Entertainment",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX1346",
+      "bank_name": "PNB"
+    }
+  },
+  {
+    "id": "upi_28",
+    "raw_text": "Sent Rs.2830.22 from HDFC Bank A/c XX8077 to Flipkart via UPI ref 982292800449. Avail Bal Rs.46451.17.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 2830.22,
+      "currency": "INR",
+      "merchant": "Flipkart",
+      "category": "Shopping",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX8077",
+      "bank_name": "HDFC"
+    }
+  },
+  {
+    "id": "upi_29",
+    "raw_text": "Paid INR 2902.59 to Swiggy (swiggy@okbob) using UPI on 18-Oct from BOB A/c XX7898.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 2902.59,
+      "currency": "INR",
+      "merchant": "Swiggy",
+      "category": "Food & Dining",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX7898",
+      "bank_name": "BOB"
+    }
+  },
+  {
+    "id": "upi_30",
+    "raw_text": "UPI payment of Rs 2413.49 to Starbucks successful from ICICI account ending 2476.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 2413.49,
+      "currency": "INR",
+      "merchant": "Starbucks",
+      "category": "Food & Dining",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX2476",
+      "bank_name": "ICICI"
+    }
+  },
+  {
+    "id": "upi_31",
+    "raw_text": "Your A/c 1304 debited by INR 734.27 towards UPI payment to Starbucks. Info: UPI/875993004191.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 734.27,
+      "currency": "INR",
+      "merchant": "Starbucks",
+      "category": "Food & Dining",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX1304",
+      "bank_name": "AXIS"
+    }
+  },
+  {
+    "id": "upi_32",
+    "raw_text": "Money transferred: Rs.171.5 debited from A/C 6368 to VPA Blinkit@upi.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 171.5,
+      "currency": "INR",
+      "merchant": "Blinkit",
+      "category": "Groceries",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX6368",
+      "bank_name": "AXIS"
+    }
+  },
+  {
+    "id": "upi_33",
+    "raw_text": "Money transferred: Rs.2930.82 debited from A/C 8992 to VPA BookMyShow@upi.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 2930.82,
+      "currency": "INR",
+      "merchant": "BookMyShow",
+      "category": "Entertainment",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX8992",
+      "bank_name": "AXIS"
+    }
+  },
+  {
+    "id": "upi_34",
+    "raw_text": "UPI payment of Rs 1957.01 to Amazon successful from HDFC account ending 2143.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 1957.01,
+      "currency": "INR",
+      "merchant": "Amazon",
+      "category": "Shopping",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX2143",
+      "bank_name": "HDFC"
+    }
+  },
+  {
+    "id": "upi_35",
+    "raw_text": "Paid INR 1274.99 to Amazon (amazon@okaxis) using UPI on 18-Oct from AXIS A/c XX2325.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 1274.99,
+      "currency": "INR",
+      "merchant": "Amazon",
+      "category": "Shopping",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX2325",
+      "bank_name": "AXIS"
+    }
+  },
+  {
+    "id": "upi_36",
+    "raw_text": "Paid INR 1870.51 to Apollo Pharmacy (apollopharmacy@oksbi) using UPI on 18-Oct from SBI A/c XX1355.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 1870.51,
+      "currency": "INR",
+      "merchant": "Apollo Pharmacy",
+      "category": "Healthcare",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX1355",
+      "bank_name": "SBI"
+    }
+  },
+  {
+    "id": "upi_37",
+    "raw_text": "UPI payment of Rs 1270.05 to Flipkart successful from AXIS account ending 9959.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 1270.05,
+      "currency": "INR",
+      "merchant": "Flipkart",
+      "category": "Shopping",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX9959",
+      "bank_name": "AXIS"
+    }
+  },
+  {
+    "id": "upi_38",
+    "raw_text": "UPI payment of Rs 2009.64 to BookMyShow successful from PNB account ending 7988.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 2009.64,
+      "currency": "INR",
+      "merchant": "BookMyShow",
+      "category": "Entertainment",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX7988",
+      "bank_name": "PNB"
+    }
+  },
+  {
+    "id": "upi_39",
+    "raw_text": "Paid INR 2815.75 to Ola (ola@okpnb) using UPI on 18-Oct from PNB A/c XX3186.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 2815.75,
+      "currency": "INR",
+      "merchant": "Ola",
+      "category": "Transportation",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX3186",
+      "bank_name": "PNB"
+    }
+  },
+  {
+    "id": "upi_40",
+    "raw_text": "UPI payment of Rs 2767.76 to Apollo Pharmacy successful from KOTAK account ending 3248.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 2767.76,
+      "currency": "INR",
+      "merchant": "Apollo Pharmacy",
+      "category": "Healthcare",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX3248",
+      "bank_name": "KOTAK"
+    }
+  },
+  {
+    "id": "upi_41",
+    "raw_text": "Your A/c 3557 debited by INR 1223.03 towards UPI payment to Shell Petrol. Info: UPI/718029741332.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 1223.03,
+      "currency": "INR",
+      "merchant": "Shell Petrol",
+      "category": "Fuel",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX3557",
+      "bank_name": "BOB"
+    }
+  },
+  {
+    "id": "upi_42",
+    "raw_text": "Money transferred: Rs.2667.31 debited from A/C 9367 to VPA Starbucks@upi.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 2667.31,
+      "currency": "INR",
+      "merchant": "Starbucks",
+      "category": "Food & Dining",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX9367",
+      "bank_name": "KOTAK"
+    }
+  },
+  {
+    "id": "upi_43",
+    "raw_text": "Paid INR 176.22 to Blinkit (blinkit@okkotak) using UPI on 18-Oct from KOTAK A/c XX4674.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 176.22,
+      "currency": "INR",
+      "merchant": "Blinkit",
+      "category": "Groceries",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX4674",
+      "bank_name": "KOTAK"
+    }
+  },
+  {
+    "id": "upi_44",
+    "raw_text": "UPI payment of Rs 1741.38 to Uber successful from AXIS account ending 2542.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 1741.38,
+      "currency": "INR",
+      "merchant": "Uber",
+      "category": "Transportation",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX2542",
+      "bank_name": "AXIS"
+    }
+  },
+  {
+    "id": "upi_45",
+    "raw_text": "Paid INR 1490.06 to Swiggy (swiggy@oksbi) using UPI on 18-Oct from SBI A/c XX8690.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 1490.06,
+      "currency": "INR",
+      "merchant": "Swiggy",
+      "category": "Food & Dining",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX8690",
+      "bank_name": "SBI"
+    }
+  },
+  {
+    "id": "upi_46",
+    "raw_text": "UPI payment of Rs 1541.28 to BookMyShow successful from AXIS account ending 4756.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 1541.28,
+      "currency": "INR",
+      "merchant": "BookMyShow",
+      "category": "Entertainment",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX4756",
+      "bank_name": "AXIS"
+    }
+  },
+  {
+    "id": "upi_47",
+    "raw_text": "Money transferred: Rs.2021.48 debited from A/C 8037 to VPA Netflix@upi.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 2021.48,
+      "currency": "INR",
+      "merchant": "Netflix",
+      "category": "Entertainment",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX8037",
+      "bank_name": "BOB"
+    }
+  },
+  {
+    "id": "upi_48",
+    "raw_text": "Your A/c 9941 debited by INR 386.93 towards UPI payment to Amazon. Info: UPI/395241167656.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 386.93,
+      "currency": "INR",
+      "merchant": "Amazon",
+      "category": "Shopping",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX9941",
+      "bank_name": "HDFC"
+    }
+  },
+  {
+    "id": "upi_49",
+    "raw_text": "Paid INR 2123.14 to BookMyShow (bookmyshow@oksbi) using UPI on 18-Oct from SBI A/c XX3136.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 2123.14,
+      "currency": "INR",
+      "merchant": "BookMyShow",
+      "category": "Entertainment",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX3136",
+      "bank_name": "SBI"
+    }
+  },
+  {
+    "id": "upi_50",
+    "raw_text": "Your A/c 8831 debited by INR 1938.12 towards UPI payment to Starbucks. Info: UPI/240468958989.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 1938.12,
+      "currency": "INR",
+      "merchant": "Starbucks",
+      "category": "Food & Dining",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX8831",
+      "bank_name": "PNB"
+    }
+  },
+  {
+    "id": "upi_51",
+    "raw_text": "Your A/c 1639 debited by INR 903.23 towards UPI payment to Flipkart. Info: UPI/634557861369.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 903.23,
+      "currency": "INR",
+      "merchant": "Flipkart",
+      "category": "Shopping",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX1639",
+      "bank_name": "BOB"
+    }
+  },
+  {
+    "id": "upi_52",
+    "raw_text": "Money transferred: Rs.2145.89 debited from A/C 4627 to VPA Apollo Pharmacy@upi.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 2145.89,
+      "currency": "INR",
+      "merchant": "Apollo Pharmacy",
+      "category": "Healthcare",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX4627",
+      "bank_name": "PNB"
+    }
+  },
+  {
+    "id": "upi_53",
+    "raw_text": "Money transferred: Rs.1778.64 debited from A/C 4937 to VPA BookMyShow@upi.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 1778.64,
+      "currency": "INR",
+      "merchant": "BookMyShow",
+      "category": "Entertainment",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX4937",
+      "bank_name": "ICICI"
+    }
+  },
+  {
+    "id": "upi_54",
+    "raw_text": "Sent Rs.348.18 from SBI Bank A/c XX3365 to Uber via UPI ref 976538774124. Avail Bal Rs.47267.97.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 348.18,
+      "currency": "INR",
+      "merchant": "Uber",
+      "category": "Transportation",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX3365",
+      "bank_name": "SBI"
+    }
+  },
+  {
+    "id": "upi_55",
+    "raw_text": "UPI payment of Rs 150.79 to Swiggy successful from AXIS account ending 6906.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 150.79,
+      "currency": "INR",
+      "merchant": "Swiggy",
+      "category": "Food & Dining",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX6906",
+      "bank_name": "AXIS"
+    }
+  },
+  {
+    "id": "upi_56",
+    "raw_text": "Money transferred: Rs.1305.57 debited from A/C 8663 to VPA BookMyShow@upi.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 1305.57,
+      "currency": "INR",
+      "merchant": "BookMyShow",
+      "category": "Entertainment",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX8663",
+      "bank_name": "KOTAK"
+    }
+  },
+  {
+    "id": "upi_57",
+    "raw_text": "Sent Rs.511.9 from BOB Bank A/c XX6661 to Uber via UPI ref 139424581053. Avail Bal Rs.34097.2.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 511.9,
+      "currency": "INR",
+      "merchant": "Uber",
+      "category": "Transportation",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX6661",
+      "bank_name": "BOB"
+    }
+  },
+  {
+    "id": "upi_58",
+    "raw_text": "Sent Rs.1164.5 from KOTAK Bank A/c XX9770 to Netflix via UPI ref 720870572292. Avail Bal Rs.39368.52.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 1164.5,
+      "currency": "INR",
+      "merchant": "Netflix",
+      "category": "Entertainment",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX9770",
+      "bank_name": "KOTAK"
+    }
+  },
+  {
+    "id": "upi_59",
+    "raw_text": "Sent Rs.2667.13 from HDFC Bank A/c XX1563 to Flipkart via UPI ref 884604993251. Avail Bal Rs.25965.16.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 2667.13,
+      "currency": "INR",
+      "merchant": "Flipkart",
+      "category": "Shopping",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX1563",
+      "bank_name": "HDFC"
+    }
+  },
+  {
+    "id": "upi_60",
+    "raw_text": "Sent Rs.868.1 from SBI Bank A/c XX8018 to Ola via UPI ref 958232986153. Avail Bal Rs.30843.1.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 868.1,
+      "currency": "INR",
+      "merchant": "Ola",
+      "category": "Transportation",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX8018",
+      "bank_name": "SBI"
+    }
+  },
+  {
+    "id": "upi_61",
+    "raw_text": "Paid INR 1950.29 to Zepto (zepto@okicici) using UPI on 18-Oct from ICICI A/c XX3731.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 1950.29,
+      "currency": "INR",
+      "merchant": "Zepto",
+      "category": "Groceries",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX3731",
+      "bank_name": "ICICI"
+    }
+  },
+  {
+    "id": "upi_62",
+    "raw_text": "Your A/c 1780 debited by INR 438.2 towards UPI payment to Blinkit. Info: UPI/330875666729.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 438.2,
+      "currency": "INR",
+      "merchant": "Blinkit",
+      "category": "Groceries",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX1780",
+      "bank_name": "PNB"
+    }
+  },
+  {
+    "id": "upi_63",
+    "raw_text": "Your A/c 9519 debited by INR 564.36 towards UPI payment to Blinkit. Info: UPI/401042614994.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 564.36,
+      "currency": "INR",
+      "merchant": "Blinkit",
+      "category": "Groceries",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX9519",
+      "bank_name": "HDFC"
+    }
+  },
+  {
+    "id": "upi_64",
+    "raw_text": "Money transferred: Rs.726.99 debited from A/C 7904 to VPA BookMyShow@upi.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 726.99,
+      "currency": "INR",
+      "merchant": "BookMyShow",
+      "category": "Entertainment",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX7904",
+      "bank_name": "AXIS"
+    }
+  },
+  {
+    "id": "upi_65",
+    "raw_text": "Money transferred: Rs.911.77 debited from A/C 3007 to VPA BookMyShow@upi.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 911.77,
+      "currency": "INR",
+      "merchant": "BookMyShow",
+      "category": "Entertainment",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX3007",
+      "bank_name": "ICICI"
+    }
+  },
+  {
+    "id": "upi_66",
+    "raw_text": "Paid INR 498.31 to Blinkit (blinkit@okkotak) using UPI on 18-Oct from KOTAK A/c XX2980.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 498.31,
+      "currency": "INR",
+      "merchant": "Blinkit",
+      "category": "Groceries",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX2980",
+      "bank_name": "KOTAK"
+    }
+  },
+  {
+    "id": "upi_67",
+    "raw_text": "Sent Rs.274.19 from ICICI Bank A/c XX7550 to Reliance Fresh via UPI ref 331258146937. Avail Bal Rs.21459.95.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 274.19,
+      "currency": "INR",
+      "merchant": "Reliance Fresh",
+      "category": "Groceries",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX7550",
+      "bank_name": "ICICI"
+    }
+  },
+  {
+    "id": "upi_68",
+    "raw_text": "Sent Rs.23.37 from KOTAK Bank A/c XX9901 to Swiggy via UPI ref 796833913459. Avail Bal Rs.8168.01.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 23.37,
+      "currency": "INR",
+      "merchant": "Swiggy",
+      "category": "Food & Dining",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX9901",
+      "bank_name": "KOTAK"
+    }
+  },
+  {
+    "id": "upi_69",
+    "raw_text": "Paid INR 1529.08 to Decathlon (decathlon@okaxis) using UPI on 18-Oct from AXIS A/c XX4506.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 1529.08,
+      "currency": "INR",
+      "merchant": "Decathlon",
+      "category": "Sports",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX4506",
+      "bank_name": "AXIS"
+    }
+  },
+  {
+    "id": "upi_70",
+    "raw_text": "Your A/c 5978 debited by INR 2308.27 towards UPI payment to Swiggy. Info: UPI/799239703914.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 2308.27,
+      "currency": "INR",
+      "merchant": "Swiggy",
+      "category": "Food & Dining",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX5978",
+      "bank_name": "PNB"
+    }
+  },
+  {
+    "id": "upi_71",
+    "raw_text": "Money transferred: Rs.1009.16 debited from A/C 2130 to VPA Starbucks@upi.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 1009.16,
+      "currency": "INR",
+      "merchant": "Starbucks",
+      "category": "Food & Dining",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX2130",
+      "bank_name": "HDFC"
+    }
+  },
+  {
+    "id": "upi_72",
+    "raw_text": "Paid INR 2778.56 to Swiggy (swiggy@okhdfc) using UPI on 18-Oct from HDFC A/c XX1373.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 2778.56,
+      "currency": "INR",
+      "merchant": "Swiggy",
+      "category": "Food & Dining",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX1373",
+      "bank_name": "HDFC"
+    }
+  },
+  {
+    "id": "upi_73",
+    "raw_text": "Money transferred: Rs.1477.05 debited from A/C 7009 to VPA Amazon@upi.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 1477.05,
+      "currency": "INR",
+      "merchant": "Amazon",
+      "category": "Shopping",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX7009",
+      "bank_name": "SBI"
+    }
+  },
+  {
+    "id": "upi_74",
+    "raw_text": "Your A/c 7054 debited by INR 2682.56 towards UPI payment to Uber. Info: UPI/848163330484.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 2682.56,
+      "currency": "INR",
+      "merchant": "Uber",
+      "category": "Transportation",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX7054",
+      "bank_name": "KOTAK"
+    }
+  },
+  {
+    "id": "upi_75",
+    "raw_text": "Money transferred: Rs.2555.26 debited from A/C 9877 to VPA Netflix@upi.",
+    "is_transaction": true,
+    "expected": {
+      "amount": 2555.26,
+      "currency": "INR",
+      "merchant": "Netflix",
+      "category": "Entertainment",
+      "transaction_type": "DEBIT",
+      "payment_mode": "UPI",
+      "account_ref": "XX9877",
+      "bank_name": "BOB"
+    }
+  },
+  {
+    "id": "chat_1",
+    "raw_text": "Paid 120 rs for coffee at Starbucks",
+    "is_transaction": true,
+    "expected": {
+      "amount": 120.0,
+      "currency": "INR",
+      "merchant": "Starbucks",
+      "category": "Food & Dining",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CASH",
+      "account_ref": null,
+      "bank_name": null
+    }
+  },
+  {
+    "id": "chat_2",
+    "raw_text": "spent 460 on swiggy for dinner",
+    "is_transaction": true,
+    "expected": {
+      "amount": 460.0,
+      "currency": "INR",
+      "merchant": "Swiggy",
+      "category": "Food & Dining",
+      "transaction_type": "DEBIT",
+      "payment_mode": "OTHER",
+      "account_ref": null,
+      "bank_name": null
+    }
+  },
+  {
+    "id": "chat_3",
+    "raw_text": "took an uber ride for 300 rupees",
+    "is_transaction": true,
+    "expected": {
+      "amount": 300.0,
+      "currency": "INR",
+      "merchant": "Uber",
+      "category": "Transportation",
+      "transaction_type": "DEBIT",
+      "payment_mode": "OTHER",
+      "account_ref": null,
+      "bank_name": null
+    }
+  },
+  {
+    "id": "chat_4",
+    "raw_text": "bought groceries at Blinkit for 880 inr",
+    "is_transaction": true,
+    "expected": {
+      "amount": 880.0,
+      "currency": "INR",
+      "merchant": "Blinkit",
+      "category": "Groceries",
+      "transaction_type": "DEBIT",
+      "payment_mode": "OTHER",
+      "account_ref": null,
+      "bank_name": null
+    }
+  },
+  {
+    "id": "chat_5",
+    "raw_text": "paid 1240 at Shell Petrol pump",
+    "is_transaction": true,
+    "expected": {
+      "amount": 1240.0,
+      "currency": "INR",
+      "merchant": "Shell Petrol",
+      "category": "Fuel",
+      "transaction_type": "DEBIT",
+      "payment_mode": "OTHER",
+      "account_ref": null,
+      "bank_name": null
+    }
+  },
+  {
+    "id": "chat_6",
+    "raw_text": "ordered movie tickets on BookMyShow for 650",
+    "is_transaction": true,
+    "expected": {
+      "amount": 650.0,
+      "currency": "INR",
+      "merchant": "BookMyShow",
+      "category": "Entertainment",
+      "transaction_type": "DEBIT",
+      "payment_mode": "OTHER",
+      "account_ref": null,
+      "bank_name": null
+    }
+  },
+  {
+    "id": "chat_7",
+    "raw_text": "medicines from Apollo Pharmacy cost 400 rs",
+    "is_transaction": true,
+    "expected": {
+      "amount": 400.0,
+      "currency": "INR",
+      "merchant": "Apollo Pharmacy",
+      "category": "Healthcare",
+      "transaction_type": "DEBIT",
+      "payment_mode": "OTHER",
+      "account_ref": null,
+      "bank_name": null
+    }
+  },
+  {
+    "id": "chat_8",
+    "raw_text": "spent 1570 on shoes at Decathlon",
+    "is_transaction": true,
+    "expected": {
+      "amount": 1570.0,
+      "currency": "INR",
+      "merchant": "Decathlon",
+      "category": "Sports",
+      "transaction_type": "DEBIT",
+      "payment_mode": "OTHER",
+      "account_ref": null,
+      "bank_name": null
+    }
+  },
+  {
+    "id": "chat_9",
+    "raw_text": "paid 130 rs to Ramesh for chai",
+    "is_transaction": true,
+    "expected": {
+      "amount": 130.0,
+      "currency": "INR",
+      "merchant": "Ramesh",
+      "category": "Food & Dining",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CASH",
+      "account_ref": null,
+      "bank_name": null
+    }
+  },
+  {
+    "id": "chat_10",
+    "raw_text": "auto fare 270 rs cash",
+    "is_transaction": true,
+    "expected": {
+      "amount": 270.0,
+      "currency": "INR",
+      "merchant": "Auto",
+      "category": "Transportation",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CASH",
+      "account_ref": null,
+      "bank_name": null
+    }
+  },
+  {
+    "id": "chat_11",
+    "raw_text": "Paid 220 rs for coffee at Starbucks",
+    "is_transaction": true,
+    "expected": {
+      "amount": 220.0,
+      "currency": "INR",
+      "merchant": "Starbucks",
+      "category": "Food & Dining",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CASH",
+      "account_ref": null,
+      "bank_name": null
+    }
+  },
+  {
+    "id": "chat_12",
+    "raw_text": "spent 560 on swiggy for dinner",
+    "is_transaction": true,
+    "expected": {
+      "amount": 560.0,
+      "currency": "INR",
+      "merchant": "Swiggy",
+      "category": "Food & Dining",
+      "transaction_type": "DEBIT",
+      "payment_mode": "OTHER",
+      "account_ref": null,
+      "bank_name": null
+    }
+  },
+  {
+    "id": "chat_13",
+    "raw_text": "took an uber ride for 400 rupees",
+    "is_transaction": true,
+    "expected": {
+      "amount": 400.0,
+      "currency": "INR",
+      "merchant": "Uber",
+      "category": "Transportation",
+      "transaction_type": "DEBIT",
+      "payment_mode": "OTHER",
+      "account_ref": null,
+      "bank_name": null
+    }
+  },
+  {
+    "id": "chat_14",
+    "raw_text": "bought groceries at Blinkit for 980 inr",
+    "is_transaction": true,
+    "expected": {
+      "amount": 980.0,
+      "currency": "INR",
+      "merchant": "Blinkit",
+      "category": "Groceries",
+      "transaction_type": "DEBIT",
+      "payment_mode": "OTHER",
+      "account_ref": null,
+      "bank_name": null
+    }
+  },
+  {
+    "id": "chat_15",
+    "raw_text": "paid 1340 at Shell Petrol pump",
+    "is_transaction": true,
+    "expected": {
+      "amount": 1340.0,
+      "currency": "INR",
+      "merchant": "Shell Petrol",
+      "category": "Fuel",
+      "transaction_type": "DEBIT",
+      "payment_mode": "OTHER",
+      "account_ref": null,
+      "bank_name": null
+    }
+  },
+  {
+    "id": "chat_16",
+    "raw_text": "ordered movie tickets on BookMyShow for 750",
+    "is_transaction": true,
+    "expected": {
+      "amount": 750.0,
+      "currency": "INR",
+      "merchant": "BookMyShow",
+      "category": "Entertainment",
+      "transaction_type": "DEBIT",
+      "payment_mode": "OTHER",
+      "account_ref": null,
+      "bank_name": null
+    }
+  },
+  {
+    "id": "chat_17",
+    "raw_text": "medicines from Apollo Pharmacy cost 500 rs",
+    "is_transaction": true,
+    "expected": {
+      "amount": 500.0,
+      "currency": "INR",
+      "merchant": "Apollo Pharmacy",
+      "category": "Healthcare",
+      "transaction_type": "DEBIT",
+      "payment_mode": "OTHER",
+      "account_ref": null,
+      "bank_name": null
+    }
+  },
+  {
+    "id": "chat_18",
+    "raw_text": "spent 1670 on shoes at Decathlon",
+    "is_transaction": true,
+    "expected": {
+      "amount": 1670.0,
+      "currency": "INR",
+      "merchant": "Decathlon",
+      "category": "Sports",
+      "transaction_type": "DEBIT",
+      "payment_mode": "OTHER",
+      "account_ref": null,
+      "bank_name": null
+    }
+  },
+  {
+    "id": "chat_19",
+    "raw_text": "paid 230 rs to Ramesh for chai",
+    "is_transaction": true,
+    "expected": {
+      "amount": 230.0,
+      "currency": "INR",
+      "merchant": "Ramesh",
+      "category": "Food & Dining",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CASH",
+      "account_ref": null,
+      "bank_name": null
+    }
+  },
+  {
+    "id": "chat_20",
+    "raw_text": "auto fare 370 rs cash",
+    "is_transaction": true,
+    "expected": {
+      "amount": 370.0,
+      "currency": "INR",
+      "merchant": "Auto",
+      "category": "Transportation",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CASH",
+      "account_ref": null,
+      "bank_name": null
+    }
+  },
+  {
+    "id": "chat_21",
+    "raw_text": "Paid 320 rs for coffee at Starbucks",
+    "is_transaction": true,
+    "expected": {
+      "amount": 320.0,
+      "currency": "INR",
+      "merchant": "Starbucks",
+      "category": "Food & Dining",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CASH",
+      "account_ref": null,
+      "bank_name": null
+    }
+  },
+  {
+    "id": "chat_22",
+    "raw_text": "spent 660 on swiggy for dinner",
+    "is_transaction": true,
+    "expected": {
+      "amount": 660.0,
+      "currency": "INR",
+      "merchant": "Swiggy",
+      "category": "Food & Dining",
+      "transaction_type": "DEBIT",
+      "payment_mode": "OTHER",
+      "account_ref": null,
+      "bank_name": null
+    }
+  },
+  {
+    "id": "chat_23",
+    "raw_text": "took an uber ride for 500 rupees",
+    "is_transaction": true,
+    "expected": {
+      "amount": 500.0,
+      "currency": "INR",
+      "merchant": "Uber",
+      "category": "Transportation",
+      "transaction_type": "DEBIT",
+      "payment_mode": "OTHER",
+      "account_ref": null,
+      "bank_name": null
+    }
+  },
+  {
+    "id": "chat_24",
+    "raw_text": "bought groceries at Blinkit for 1080 inr",
+    "is_transaction": true,
+    "expected": {
+      "amount": 1080.0,
+      "currency": "INR",
+      "merchant": "Blinkit",
+      "category": "Groceries",
+      "transaction_type": "DEBIT",
+      "payment_mode": "OTHER",
+      "account_ref": null,
+      "bank_name": null
+    }
+  },
+  {
+    "id": "chat_25",
+    "raw_text": "paid 1440 at Shell Petrol pump",
+    "is_transaction": true,
+    "expected": {
+      "amount": 1440.0,
+      "currency": "INR",
+      "merchant": "Shell Petrol",
+      "category": "Fuel",
+      "transaction_type": "DEBIT",
+      "payment_mode": "OTHER",
+      "account_ref": null,
+      "bank_name": null
+    }
+  },
+  {
+    "id": "chat_26",
+    "raw_text": "ordered movie tickets on BookMyShow for 850",
+    "is_transaction": true,
+    "expected": {
+      "amount": 850.0,
+      "currency": "INR",
+      "merchant": "BookMyShow",
+      "category": "Entertainment",
+      "transaction_type": "DEBIT",
+      "payment_mode": "OTHER",
+      "account_ref": null,
+      "bank_name": null
+    }
+  },
+  {
+    "id": "chat_27",
+    "raw_text": "medicines from Apollo Pharmacy cost 600 rs",
+    "is_transaction": true,
+    "expected": {
+      "amount": 600.0,
+      "currency": "INR",
+      "merchant": "Apollo Pharmacy",
+      "category": "Healthcare",
+      "transaction_type": "DEBIT",
+      "payment_mode": "OTHER",
+      "account_ref": null,
+      "bank_name": null
+    }
+  },
+  {
+    "id": "chat_28",
+    "raw_text": "spent 1770 on shoes at Decathlon",
+    "is_transaction": true,
+    "expected": {
+      "amount": 1770.0,
+      "currency": "INR",
+      "merchant": "Decathlon",
+      "category": "Sports",
+      "transaction_type": "DEBIT",
+      "payment_mode": "OTHER",
+      "account_ref": null,
+      "bank_name": null
+    }
+  },
+  {
+    "id": "chat_29",
+    "raw_text": "paid 330 rs to Ramesh for chai",
+    "is_transaction": true,
+    "expected": {
+      "amount": 330.0,
+      "currency": "INR",
+      "merchant": "Ramesh",
+      "category": "Food & Dining",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CASH",
+      "account_ref": null,
+      "bank_name": null
+    }
+  },
+  {
+    "id": "chat_30",
+    "raw_text": "auto fare 470 rs cash",
+    "is_transaction": true,
+    "expected": {
+      "amount": 470.0,
+      "currency": "INR",
+      "merchant": "Auto",
+      "category": "Transportation",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CASH",
+      "account_ref": null,
+      "bank_name": null
+    }
+  },
+  {
+    "id": "chat_31",
+    "raw_text": "Paid 420 rs for coffee at Starbucks",
+    "is_transaction": true,
+    "expected": {
+      "amount": 420.0,
+      "currency": "INR",
+      "merchant": "Starbucks",
+      "category": "Food & Dining",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CASH",
+      "account_ref": null,
+      "bank_name": null
+    }
+  },
+  {
+    "id": "chat_32",
+    "raw_text": "spent 760 on swiggy for dinner",
+    "is_transaction": true,
+    "expected": {
+      "amount": 760.0,
+      "currency": "INR",
+      "merchant": "Swiggy",
+      "category": "Food & Dining",
+      "transaction_type": "DEBIT",
+      "payment_mode": "OTHER",
+      "account_ref": null,
+      "bank_name": null
+    }
+  },
+  {
+    "id": "chat_33",
+    "raw_text": "took an uber ride for 600 rupees",
+    "is_transaction": true,
+    "expected": {
+      "amount": 600.0,
+      "currency": "INR",
+      "merchant": "Uber",
+      "category": "Transportation",
+      "transaction_type": "DEBIT",
+      "payment_mode": "OTHER",
+      "account_ref": null,
+      "bank_name": null
+    }
+  },
+  {
+    "id": "chat_34",
+    "raw_text": "bought groceries at Blinkit for 1180 inr",
+    "is_transaction": true,
+    "expected": {
+      "amount": 1180.0,
+      "currency": "INR",
+      "merchant": "Blinkit",
+      "category": "Groceries",
+      "transaction_type": "DEBIT",
+      "payment_mode": "OTHER",
+      "account_ref": null,
+      "bank_name": null
+    }
+  },
+  {
+    "id": "chat_35",
+    "raw_text": "paid 1540 at Shell Petrol pump",
+    "is_transaction": true,
+    "expected": {
+      "amount": 1540.0,
+      "currency": "INR",
+      "merchant": "Shell Petrol",
+      "category": "Fuel",
+      "transaction_type": "DEBIT",
+      "payment_mode": "OTHER",
+      "account_ref": null,
+      "bank_name": null
+    }
+  },
+  {
+    "id": "chat_36",
+    "raw_text": "ordered movie tickets on BookMyShow for 950",
+    "is_transaction": true,
+    "expected": {
+      "amount": 950.0,
+      "currency": "INR",
+      "merchant": "BookMyShow",
+      "category": "Entertainment",
+      "transaction_type": "DEBIT",
+      "payment_mode": "OTHER",
+      "account_ref": null,
+      "bank_name": null
+    }
+  },
+  {
+    "id": "chat_37",
+    "raw_text": "medicines from Apollo Pharmacy cost 700 rs",
+    "is_transaction": true,
+    "expected": {
+      "amount": 700.0,
+      "currency": "INR",
+      "merchant": "Apollo Pharmacy",
+      "category": "Healthcare",
+      "transaction_type": "DEBIT",
+      "payment_mode": "OTHER",
+      "account_ref": null,
+      "bank_name": null
+    }
+  },
+  {
+    "id": "chat_38",
+    "raw_text": "spent 1870 on shoes at Decathlon",
+    "is_transaction": true,
+    "expected": {
+      "amount": 1870.0,
+      "currency": "INR",
+      "merchant": "Decathlon",
+      "category": "Sports",
+      "transaction_type": "DEBIT",
+      "payment_mode": "OTHER",
+      "account_ref": null,
+      "bank_name": null
+    }
+  },
+  {
+    "id": "chat_39",
+    "raw_text": "paid 430 rs to Ramesh for chai",
+    "is_transaction": true,
+    "expected": {
+      "amount": 430.0,
+      "currency": "INR",
+      "merchant": "Ramesh",
+      "category": "Food & Dining",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CASH",
+      "account_ref": null,
+      "bank_name": null
+    }
+  },
+  {
+    "id": "chat_40",
+    "raw_text": "auto fare 570 rs cash",
+    "is_transaction": true,
+    "expected": {
+      "amount": 570.0,
+      "currency": "INR",
+      "merchant": "Auto",
+      "category": "Transportation",
+      "transaction_type": "DEBIT",
+      "payment_mode": "CASH",
+      "account_ref": null,
+      "bank_name": null
+    }
+  },
+  {
+    "id": "neg_1",
+    "raw_text": "Your OTP for HDFC NetBanking login is 849201. Do not share with anyone.",
+    "is_transaction": false,
+    "expected": null
+  },
+  {
+    "id": "neg_2",
+    "raw_text": "SBI: Your One Time Password (OTP) for transaction of INR 500 is 192842.",
+    "is_transaction": false,
+    "expected": null
+  },
+  {
+    "id": "neg_3",
+    "raw_text": "Dear Customer, your ICICI Bank account balance for A/C XX8812 is INR 45,210.50.",
+    "is_transaction": false,
+    "expected": null
+  },
+  {
+    "id": "neg_4",
+    "raw_text": "Congratulations! You are pre-approved for a personal loan of Rs 5,00,000 from Axis Bank.",
+    "is_transaction": false,
+    "expected": null
+  },
+  {
+    "id": "neg_5",
+    "raw_text": "Reminder: Your credit card bill of Rs 12,450 is due on 25-Oct. Pay now to avoid late fees.",
+    "is_transaction": false,
+    "expected": null
+  },
+  {
+    "id": "neg_6",
+    "raw_text": "Download the new Kotak 811 app and win cashback up to Rs 500 on your first bill payment.",
+    "is_transaction": false,
+    "expected": null
+  },
+  {
+    "id": "neg_7",
+    "raw_text": "Your security verification code is 449210. Valid for 10 minutes.",
+    "is_transaction": false,
+    "expected": null
+  },
+  {
+    "id": "neg_8",
+    "raw_text": "Dear user, keep your account safe by never sharing password or CVV.",
+    "is_transaction": false,
+    "expected": null
+  },
+  {
+    "id": "neg_9",
+    "raw_text": "Exclusive offer: Get flat 20% off on your next dining visit using your card.",
+    "is_transaction": false,
+    "expected": null
+  },
+  {
+    "id": "neg_10",
+    "raw_text": "Your request for cheque book dispatch has been successfully received.",
+    "is_transaction": false,
+    "expected": null
+  },
+  {
+    "id": "neg_11",
+    "raw_text": "Your OTP for HDFC NetBanking login is 849201. Do not share with anyone.",
+    "is_transaction": false,
+    "expected": null
+  },
+  {
+    "id": "neg_12",
+    "raw_text": "SBI: Your One Time Password (OTP) for transaction of INR 500 is 192842.",
+    "is_transaction": false,
+    "expected": null
+  },
+  {
+    "id": "neg_13",
+    "raw_text": "Dear Customer, your ICICI Bank account balance for A/C XX8812 is INR 45,210.50.",
+    "is_transaction": false,
+    "expected": null
+  },
+  {
+    "id": "neg_14",
+    "raw_text": "Congratulations! You are pre-approved for a personal loan of Rs 5,00,000 from Axis Bank.",
+    "is_transaction": false,
+    "expected": null
+  },
+  {
+    "id": "neg_15",
+    "raw_text": "Reminder: Your credit card bill of Rs 12,450 is due on 25-Oct. Pay now to avoid late fees.",
+    "is_transaction": false,
+    "expected": null
+  },
+  {
+    "id": "neg_16",
+    "raw_text": "Download the new Kotak 811 app and win cashback up to Rs 500 on your first bill payment.",
+    "is_transaction": false,
+    "expected": null
+  },
+  {
+    "id": "neg_17",
+    "raw_text": "Your security verification code is 449210. Valid for 10 minutes.",
+    "is_transaction": false,
+    "expected": null
+  },
+  {
+    "id": "neg_18",
+    "raw_text": "Dear user, keep your account safe by never sharing password or CVV.",
+    "is_transaction": false,
+    "expected": null
+  },
+  {
+    "id": "neg_19",
+    "raw_text": "Exclusive offer: Get flat 20% off on your next dining visit using your card.",
+    "is_transaction": false,
+    "expected": null
+  },
+  {
+    "id": "neg_20",
+    "raw_text": "Your request for cheque book dispatch has been successfully received.",
+    "is_transaction": false,
+    "expected": null
+  },
+  {
+    "id": "neg_21",
+    "raw_text": "Your OTP for HDFC NetBanking login is 849201. Do not share with anyone.",
+    "is_transaction": false,
+    "expected": null
+  },
+  {
+    "id": "neg_22",
+    "raw_text": "SBI: Your One Time Password (OTP) for transaction of INR 500 is 192842.",
+    "is_transaction": false,
+    "expected": null
+  },
+  {
+    "id": "neg_23",
+    "raw_text": "Dear Customer, your ICICI Bank account balance for A/C XX8812 is INR 45,210.50.",
+    "is_transaction": false,
+    "expected": null
+  },
+  {
+    "id": "neg_24",
+    "raw_text": "Congratulations! You are pre-approved for a personal loan of Rs 5,00,000 from Axis Bank.",
+    "is_transaction": false,
+    "expected": null
+  },
+  {
+    "id": "neg_25",
+    "raw_text": "Reminder: Your credit card bill of Rs 12,450 is due on 25-Oct. Pay now to avoid late fees.",
+    "is_transaction": false,
+    "expected": null
+  },
+  {
+    "id": "neg_26",
+    "raw_text": "Download the new Kotak 811 app and win cashback up to Rs 500 on your first bill payment.",
+    "is_transaction": false,
+    "expected": null
+  },
+  {
+    "id": "neg_27",
+    "raw_text": "Your security verification code is 449210. Valid for 10 minutes.",
+    "is_transaction": false,
+    "expected": null
+  },
+  {
+    "id": "neg_28",
+    "raw_text": "Dear user, keep your account safe by never sharing password or CVV.",
+    "is_transaction": false,
+    "expected": null
+  },
+  {
+    "id": "neg_29",
+    "raw_text": "Exclusive offer: Get flat 20% off on your next dining visit using your card.",
+    "is_transaction": false,
+    "expected": null
+  },
+  {
+    "id": "neg_30",
+    "raw_text": "Your request for cheque book dispatch has been successfully received.",
+    "is_transaction": false,
+    "expected": null
+  }
+]

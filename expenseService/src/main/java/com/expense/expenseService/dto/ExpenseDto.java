@@ -43,6 +43,21 @@ public class ExpenseDto
     @JsonProperty(value = "currency")
     private String currency;
 
+    @JsonProperty(value = "category")
+    private String category;
+
+    @JsonProperty(value = "transaction_type")
+    private String transactionType;
+
+    @JsonProperty(value = "payment_mode")
+    private String paymentMode;
+
+    @JsonProperty(value = "account_ref")
+    private String accountRef;
+
+    @JsonProperty(value = "bank_name")
+    private String bankName;
+
     @JsonProperty(value = "created_at")
     private Timestamp createdAt;
 
