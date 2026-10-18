@@ -5,7 +5,7 @@
       <stringProp name="TestPlan.comments">Setup: signup+login via Kong. Then compares the sync direct-DB-write expense endpoint vs the async Kafka-decoupled dsService endpoint.</stringProp>
       <boolProp name="TestPlan.functional_mode">false</boolProp>
       <boolProp name="TestPlan.tearDown_on_shutdown">true</boolProp>
-      <boolProp name="TestPlan.serialize_threadgroups">false</boolProp>
+      <boolProp name="TestPlan.serialize_threadgroups">true</boolProp>
       <elementProp name="TestPlan.user_defined_variables" elementType="Arguments" guiclass="ArgumentsPanel" testclass="Arguments" testname="User Defined Variables" enabled="true">
         <collectionProp name="Arguments.arguments">
           <elementProp name="HOST" elementType="Argument">
@@ -164,8 +164,8 @@ props.put("loadTestUserId", "load-test-user-" + System.currentTimeMillis())
       <!-- THREAD GROUP A - SYNC path: direct DB write                  -->
       <!-- ============================================================= -->
       <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="A - Sync Path (POST /expense/v1/addExpense)" enabled="true">
-        <stringProp name="ThreadGroup.num_threads">20</stringProp>
-        <stringProp name="ThreadGroup.ramp_time">10</stringProp>
+        <stringProp name="ThreadGroup.num_threads">50</stringProp>
+        <stringProp name="ThreadGroup.ramp_time">5</stringProp>
         <boolProp name="ThreadGroup.scheduler">true</boolProp>
         <stringProp name="ThreadGroup.duration">60</stringProp>
         <stringProp name="ThreadGroup.delay">0</stringProp>
@@ -214,18 +214,18 @@ props.put("loadTestUserId", "load-test-user-" + System.currentTimeMillis())
           <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
         </HTTPSamplerProxy>
         <hashTree/>
-        <ConstantTimer guiclass="ConstantTimerGui" testclass="ConstantTimer" testname="Think Time (200ms)" enabled="true">
-          <stringProp name="ConstantTimer.delay">200</stringProp>
+        <ConstantTimer guiclass="ConstantTimerGui" testclass="ConstantTimer" testname="Think Time (50ms)" enabled="true">
+          <stringProp name="ConstantTimer.delay">50</stringProp>
         </ConstantTimer>
         <hashTree/>
       </hashTree>
 
       <!-- ============================================================= -->
-      <!-- THREAD GROUP B - ASYNC path: dsService -> Kafka -> expenseSvc -->
+      <!-- THREAD GROUP B - ASYNC path: Kafka decoupled                   -->
       <!-- ============================================================= -->
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="B - Async Path (POST /v1/ds/message)" enabled="true">
-        <stringProp name="ThreadGroup.num_threads">20</stringProp>
-        <stringProp name="ThreadGroup.ramp_time">10</stringProp>
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="B - Async Path (POST /expense/v1/addExpenseAsync)" enabled="true">
+        <stringProp name="ThreadGroup.num_threads">50</stringProp>
+        <stringProp name="ThreadGroup.ramp_time">5</stringProp>
         <boolProp name="ThreadGroup.scheduler">true</boolProp>
         <stringProp name="ThreadGroup.duration">60</stringProp>
         <stringProp name="ThreadGroup.delay">0</stringProp>
@@ -249,15 +249,18 @@ props.put("loadTestUserId", "load-test-user-" + System.currentTimeMillis())
           </collectionProp>
         </HeaderManager>
         <hashTree/>
-        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="POST /v1/ds/message (async)" enabled="true">
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="POST /expense/v1/addExpenseAsync (async)" enabled="true">
           <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
           <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
             <collectionProp name="Arguments.arguments">
               <elementProp name="" elementType="HTTPArgument">
                 <boolProp name="HTTPArgument.always_encode">false</boolProp>
                 <stringProp name="Argument.value">{
-                  "message": "You spent Rs. 1000 in StartBucks on your card XXXXXXXX1234"
-                }</stringProp>
+  "amount": 500,
+  "category": "Groceries",
+  "description": "JMeter async load test entry",
+  "merchant": "LoadTestMart"
+}</stringProp>
                 <stringProp name="Argument.metadata">=</stringProp>
               </elementProp>
             </collectionProp>
@@ -265,14 +268,14 @@ props.put("loadTestUserId", "load-test-user-" + System.currentTimeMillis())
           <stringProp name="HTTPSampler.domain"></stringProp>
           <stringProp name="HTTPSampler.port"></stringProp>
           <stringProp name="HTTPSampler.protocol"></stringProp>
-          <stringProp name="HTTPSampler.path">/v1/ds/message</stringProp>
+          <stringProp name="HTTPSampler.path">/expense/v1/addExpenseAsync</stringProp>
           <stringProp name="HTTPSampler.method">POST</stringProp>
           <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
           <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
         </HTTPSamplerProxy>
         <hashTree/>
-        <ConstantTimer guiclass="ConstantTimerGui" testclass="ConstantTimer" testname="Think Time (200ms)" enabled="true">
-          <stringProp name="ConstantTimer.delay">200</stringProp>
+        <ConstantTimer guiclass="ConstantTimerGui" testclass="ConstantTimer" testname="Think Time (50ms)" enabled="true">
+          <stringProp name="ConstantTimer.delay">50</stringProp>
         </ConstantTimer>
         <hashTree/>
       </hashTree>

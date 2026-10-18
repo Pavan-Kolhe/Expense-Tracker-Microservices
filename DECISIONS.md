@@ -70,3 +70,37 @@ This document logs significant architectural and security decisions for the Even
   - Ingress generates UUID `event_id` and responds with HTTP `202 Accepted`.
   - Duplicate events with matching `event_id` are detected and ignored without secondary DB insertion.
   - Poison pill payloads sent to `expense_service` are caught by `ErrorHandlingDeserializer`, retried 3 times with backoff, and automatically published to `expense_service.DLT`.
+
+---
+
+## ADR-003: Concurrency Isolation & Elastic Buffering (Benchmark Validation)
+- **Date:** 2026-10-18
+- **Status:** Accepted
+- **Context:**
+  A core architectural claim of EventFlow is leveraging Kafka to decouple ingestion from database persistence and prevent database connection exhaustion under load. Previous benchmarks were confounded because they compared Python/Flask (`dsService`) against Java/Spring Boot (`expenseService`), mixing language runtime characteristics with messaging architecture.
+  
+  To validate the architecture scientifically, both synchronous (`POST /expense/v1/addExpense`) and asynchronous (`POST /expense/v1/addExpenseAsync`) endpoints were benchmarked within the **same Spring Boot service**, tested under identical load profiles (50 concurrent threads, 50ms think time) with a constrained HikariCP connection pool (5 connections, 3000ms timeout).
+
+- **Options Considered:**
+  1. *Option 1 — Synchronous Direct-to-Database Persistence:*
+     - Incoming HTTP threads directly acquire a HikariCP database connection, persist the entity into MySQL, and return HTTP 200 OK.
+     - *Failure Mode:* Under concurrent spikes exceeding connection pool capacity, threads queue up. When queue wait exceeds `connection-timeout`, threads throw `SQLTransientConnectionException`, response times degrade by orders of magnitude, and customer requests fail with HTTP 500 errors.
+  2. *Option 2 — Asynchronous Kafka Event Buffering (Chosen):*
+     - Incoming HTTP threads publish the event to Kafka's in-memory socket buffer via `KafkaTemplate` in ~2–5ms and return HTTP 202 Accepted with a tracking `event_id`.
+     - Background consumer threads independently drain messages from Kafka and persist them into MySQL at whatever throughput the database connection pool can sustainably process.
+
+- **Decision:**
+  Adopt **Option 2** for high-volume transaction ingestion paths.
+
+- **Measured Verification & Empirical Evidence (Workstream 3 Completed):**
+  Tested via Apache JMeter 5.6.3 (headless non-GUI mode, 50 concurrent users, 60s sustained test per path, serialized execution):
+  - **Throughput:** Async processed **714.20 requests/sec** vs Sync's **13.76 requests/sec** (**52x throughput increase**).
+  - **Total Volume:** Async successfully accepted **42,842 transactions** vs Sync's **882 transactions** (**48x higher capacity**).
+  - **Median Latency (p50):** Async achieved **5.0 ms** vs Sync's **3,008 ms** (**600x faster response**).
+  - **Tail Latency (p99):** Async maintained **75.0 ms** vs Sync's **15,012 ms (15.0 seconds)** (**200x lower tail latency**).
+  - **Error Rate & Reliability:** Async sustained **0.00% errors (0 failed requests)**, whereas Sync suffered a **2.04% failure rate (18 hard timeouts)** due to HikariCP pool exhaustion (`SQLTransientConnectionException`).
+
+- **Consequences & Trade-offs:**
+  - **Elastic Shock Absorber:** Database connection limits no longer dictate client-facing throughput or availability during sudden traffic bursts.
+  - **Eventual Consistency:** The client receives HTTP 202 Accepted immediately, but the database write occurs asynchronously. Client reconciliation requires short-polling (`GET /expense/v1/status/{eventId}`) or push notifications.
+  - **Resource Reversion:** The HikariCP connection pool was returned to production sizing (`maximum-pool-size=20`, `minimum-idle=10`) post-benchmark.

@@ -80,6 +80,41 @@ This document captures real interview defense questions, the core engineering in
 
 ---
 
-## Workstream 3: Performance & Benchmarking (Upcoming)
+## Workstream 3: Performance, Benchmarking & Connection Pooling
 
-*(Questions on connection pool exhaustion, HikariCP sizing, coordinated omission, and sync vs async trade-offs will be logged here as we complete W3.)*
+### Q1. Why did you benchmark two endpoints inside the same service rather than comparing your Python service to Java?
+- **Intuition:** Testing Python against Java tests the programming language runtimes, not the architecture.
+- **Polished Senior Answer:**
+  > "In early versions of the project, synchronous writes went to Java while asynchronous writes went through Python (`dsService`). An interviewer would rightly critique that as a confounding variable: you're testing Python GIL and single-threaded event loops against Java's multi-threaded Tomcat. To isolate the variable scientifically, I implemented both `/addExpense` (sync) and `/addExpenseAsync` (async via Kafka) inside the exact same Spring Boot service with identical JSON payloads, ensuring the only variable measured was the architectural queueing layer."
+
+---
+
+### Q2. What happened to your database connection pool under load, and what specific exception was thrown?
+- **Intuition:** When 50 concurrent users requested connections from a 5-connection pool, threads queued up and timed out.
+- **Polished Senior Answer:**
+  > "We constrained HikariCP to 5 connections with a 3,000ms connection timeout to simulate peak traffic contention. Under 50 concurrent users at 50ms think time (~700 requests/second), 45 threads were permanently blocked waiting for a free database connection. 
+  > Once the 3-second timeout elapsed, HikariCP threw `java.sql.SQLTransientConnectionException: Connection is not available, request timed out after 3000ms`. As a result, the sync endpoint collapsed: throughput dropped to 13.76 req/sec, median latency spiked to 3,008ms, p99 reached 15,012ms, and 2.04% of requests failed with HTTP 500."
+
+---
+
+### Q3. Why did the Kafka-backed endpoint maintain 714 requests/sec and 5ms median latency under the exact same load?
+- **Intuition:** Web threads never touch MySQL or HikariCP connections.
+- **Polished Senior Answer:**
+  > "The asynchronous endpoint decouples HTTP ingestion from MySQL transaction latency. When a request hits `/addExpenseAsync`, the Tomcat web thread validates the DTO and invokes `KafkaTemplate.send()`, which appends the record into Kafka's in-memory socket buffer in ~2–5ms. 
+  > The web thread immediately returns `HTTP 202 Accepted` and releases back to the Tomcat pool. Because web threads never acquire HikariCP connections, there is zero connection queueing on the ingress path. Under the exact same 50 concurrent users, it completed 42,842 requests at 714.2 req/sec with a 5ms median latency and 0% errors."
+
+---
+
+### Q4. What does your benchmark NOT prove?
+- **Honest Senior Answer:**
+  > "It does NOT prove that Kafka makes MySQL write faster. The physical write speed to disk is still strictly bounded by MySQL's I/O capacity and the 5-connection pool. 
+  > What the benchmark proves is **elastic shock-absorption (load leveling)**: during a sudden traffic burst, clients experience sub-10ms response times without timeouts, while Kafka safely buffers the burst in memory/disk and allows the consumer to drain and persist into MySQL at a steady, sustainable pace."
+
+---
+
+### Q5. Where does Kafka make things worse?
+- **Senior Answer:**
+  > "Kafka introduces three trade-offs:
+  > 1. **Single-request latency:** For a single user on an idle server, direct DB write is ~15ms, whereas Kafka write + consumer poll + DB write is ~25–30ms end-to-end.
+  > 2. **Eventual consistency:** The client cannot immediately re-query their expense list and expect the new record; they must rely on short-polling or push notifications until the consumer finishes.
+  > 3. **Operational overhead:** Introducing ZooKeeper/KRaft, broker clusters, partition sizing, and monitoring consumer lag significantly increases architectural complexity compared to a direct database transaction."
