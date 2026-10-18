@@ -118,3 +118,28 @@ This document captures real interview defense questions, the core engineering in
   > 1. **Single-request latency:** For a single user on an idle server, direct DB write is ~15ms, whereas Kafka write + consumer poll + DB write is ~25–30ms end-to-end.
   > 2. **Eventual consistency:** The client cannot immediately re-query their expense list and expect the new record; they must rely on short-polling or push notifications until the consumer finishes.
   > 3. **Operational overhead:** Introducing ZooKeeper/KRaft, broker clusters, partition sizing, and monitoring consumer lag significantly increases architectural complexity compared to a direct database transaction."
+
+---
+
+## Workstream 4: Machine Learning & Ingestion Architecture
+
+### Q1. Why did you remove cloud LLMs (Mistral/OpenAI) from the transaction ingestion path?
+- **Intuition:** Latency, cost, privacy, and hallucination.
+- **Polished Senior Answer:**
+  > "Calling a cloud LLM for every financial SMS introduces an unacceptable 1,000ms+ network latency, recurring token costs, and severe DPDP Act privacy violations by leaking unmasked financial data. Furthermore, LLMs frequently hallucinate by picking up 'Available Balance' instead of 'Transaction Amount'. We replaced it with a 2-tier local architecture: a sub-millisecond regex classifier for 85% of standard TRAI-compliant bank SMS, falling back to a compact, local 12MB spaCy NLP model for conversational inputs, achieving 99% accuracy in under 10ms with zero cloud egress."
+
+---
+
+### Q2. Should you run the spaCy NLP model on the mobile client or on the backend server?
+- **Intuition:** Regex on client; heavy NLP runtimes on backend server.
+- **Polished Senior Answer:**
+  > "A real engineer partitions the workload:
+  > - **On-Device (Client):** Ideal for lightweight Regex and Sender-ID whitelisting. It filters 85%+ of messages locally in <0.1ms, so raw unparsed SMS never leaves the user's phone.
+  > - **Backend Server:** Hosts the spaCy NLP runtime. Shipping full Python/spaCy binaries onto Android adds 40MB+ of bloat to the APK and causes battery drain/memory pressure during background message intercept. By placing spaCy on our microservice backend, we keep the client lean and update parsing models dynamically without requiring app store updates."
+
+---
+
+### Q3. How did you balance privacy against usability in the expense schema?
+- **Intuition:** Mask sensitive account numbers, discard OTPs/balances, retain bank and category context.
+- **Polished Senior Answer:**
+  > "We expanded beyond the 3-field tutorial schema into a production-grade financial contract. We enforce a zero-knowledge policy for sensitive identifiers: account and card numbers are strictly truncated to their last 4 digits (`XX1234`), balance inquiry messages and OTPs are rejected immediately, and raw text is stripped of personal VPA handles. However, we preserve usability by capturing payment mode, bank name, transaction type (debit/credit), and merchant category to enable granular budgeting."

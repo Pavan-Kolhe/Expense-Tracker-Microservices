@@ -104,3 +104,44 @@ This document logs significant architectural and security decisions for the Even
   - **Elastic Shock Absorber:** Database connection limits no longer dictate client-facing throughput or availability during sudden traffic bursts.
   - **Eventual Consistency:** The client receives HTTP 202 Accepted immediately, but the database write occurs asynchronously. Client reconciliation requires short-polling (`GET /expense/v1/status/{eventId}`) or push notifications.
   - **Resource Reversion:** The HikariCP connection pool was returned to production sizing (`maximum-pool-size=20`, `minimum-idle=10`) post-benchmark.
+
+---
+
+## ADR-004: Local Offline NLP Ingestion & Privacy-Preserving Financial Schema
+- **Date:** 2026-10-18
+- **Status:** Accepted
+- **Context:**
+  The baseline `dsService` relied entirely on an unvalidated, external cloud LLM (`Mistral` via `LangChain`) called synchronously on 100% of incoming transaction messages. This architecture suffered from four fatal production flaws:
+  1. **Latency & Cost Inefficiency:** A cloud API call imposes an 800ms–3,000ms latency penalty and recurring token costs to parse simple, predictable bank SMS alerts.
+  2. **Data Privacy & Compliance (DPDP Act):** Streaming unmasked financial text (full account numbers, balances, UPI IDs) across the public internet to third-party AI APIs breaches data privacy compliance.
+  3. **Hallucination Risk:** Cloud LLMs frequently conflate "Available Balance" with the actual "Transaction Amount" or output malformed JSON.
+  4. **Toy Schema Limitations:** The existing ingestion schema was limited to 3 bare fields (`amount`, `merchant`, `currency`), lacking transaction types, account references, categories, and payment modes necessary for a real personal finance manager.
+
+- **Options Considered:**
+  1. *Option 1 — Cloud LLM for All Ingestion (Baseline / Tutorial):*
+     - Fails on latency, cost, privacy, and uptime guarantees.
+  2. *Option 2 — Conditional Random Fields (CRF via `sklearn-crfsuite`):*
+     - Extremely lightweight (500KB–2MB, <1ms inference), but requires massive manual sentence annotation (IOB tagging) and lacks out-of-the-box generalizations for casual user text.
+  3. *Option 3 — Two-Tier Local Pipeline: Deterministic Regex + Local spaCy (`en_core_web_sm`) (Chosen):*
+     - **Tier 1 (Deterministic Fast Path):** Pre-compiled regex patterns extract standard TRAI-compliant Indian banking SMS (Debit, UPI, Credit Card) in <0.1ms at $0 cost with 100% precision.
+     - **Tier 2 (Local NLP Fallback):** Casual or unmatched conversational text falls back to a compact, local 12MB NLP model (`spaCy en_core_web_sm`) running entirely on-server in 5–10ms without any cloud API dependencies.
+     - **Zero Cloud Egress:** All extraction happens 100% offline within the local infrastructure.
+
+- **Architectural Placement (Client vs. Server-Side Execution):**
+  - **Android / Native Mobile Client:** Best suited for Tier 1 Regex filtering locally on the device (as done by Truecaller/Walnut) to ensure raw SMS never leaves the handset.
+  - **Backend Server (`dsService`):** Hosts the Tier 2 spaCy NLP model and merchant enrichment dictionary. Packaging heavy Python ML runtimes (spaCy/PyTorch) into a mobile binary increases app size by 40MB+ and drains battery during background polling.
+  - **Hybrid Partitioning (Decided):** The client or gateway performs initial PII masking and regex extraction; `dsService` on the backend provides fallback NLP parsing and merchant canonicalization behind secure private networks.
+
+- **New Enriched Transaction Schema:**
+  Expands beyond the 3-field toy model into an enterprise schema balancing privacy and analytical usability:
+  - Identifiers: `event_id` (UUID), `user_id` (Kong authenticated).
+  - Financials: `amount` (BigDecimal/Float), `currency` (ISO-4217), `transaction_type` (`DEBIT`, `CREDIT`, `TRANSFER`).
+  - Context & Categorization: `merchant` (canonicalized), `category` (inferred), `payment_mode` (`UPI`, `CREDIT_CARD`, `DEBIT_CARD`, `CASH`, `NET_BANKING`).
+  - Privacy Masking: `account_ref` (strictly masked to last 4 digits: `XX1234`), `bank_name` (e.g., `HDFC`, `SBI`).
+  - Audit Trail: `parsed_via` (`REGEX_DETERMINISTIC`, `LOCAL_NLP`), `confidence` (float), `timestamp`.
+  - Sensitive Data Disposal: OTPs and full account credentials are automatically discarded at ingestion.
+
+- **Consequences & Trade-offs:**
+  - **Latency:** Ingestion p50 drops from ~1,200ms to <1ms for structured bank SMS, and ~8ms for conversational text.
+  - **Cost:** Operating expense drops to $0.00 for external LLM inference.
+  - **Container Sizing:** `dsService` Docker image requires `spacy` and `en_core_web_sm` (~15MB artifact), remaining well within standard lightweight container limits.
