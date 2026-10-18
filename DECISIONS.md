@@ -182,3 +182,31 @@ This document logs significant architectural and security decisions for the Even
      - **CORS & Zero-Trust Authentication:** Kong Gateway validates JWT tokens, strips client-provided user headers, and forwards verified identity to backend services.
       - **Tailwind v4 PostCSS Pipeline & Webpack Compiler:** Pinned `next dev --webpack` and `next build --webpack` with `@tailwindcss/postcss` and `postcss.config.mjs` to bypass Windows Turbopack loader subprocess limitations and ensure 100% reliable 38.5KB compiled CSS utility generation.
       - **Dedicated Engineering Defense Suite (`/benchmarks`):** Created a separate route featuring the W3 scientific concurrency benchmark results (51.9x throughput), a live in-browser concurrency burst runner (10–50 concurrent requests with latency histogram), and interactive verification labs for idempotency, dead-letter queue (DLT) isolation, and eventual consistency lag measurement.
+
+---
+
+## ADR-006: Native Android Companion Client (Jetpack Compose, Offline-First Room & WorkManager, OWASP MASVS)
+
+- **Context:**
+  While the Next.js web application serves as the primary interview evaluation portal, the core business value of automated expense tracking in India relies on background financial SMS capture. To demonstrate end-to-end full-stack systems engineering across mobile and distributed backends, we designed a native Android companion app (`android/`).
+
+- **Decision:**
+  1. **Zero-Knowledge On-Device Ingestion (OWASP MASVS Compliance):**
+     - **In-Memory TRAI Sender Filter:** Rejects personal 10-digit mobile numbers in memory immediately; only commercial Indian financial headers (e.g. `VM-HDFCBK`, `AX-SBIINB`, `AD-ICICIB`) are processed.
+     - **Non-Financial Discarder:** Drops OTPs, KYC reminders, and promotional spam before parsing.
+     - **Local PII Masking:** Masks account numbers to `XX1234` and cards to `XX1234` locally before writing to disk or network egress.
+     - **Protected Broadcast Receiver:** `SmsBroadcastReceiver` enforces `android.permission.BROADCAST_SMS` to guarantee only the Android telephony framework can trigger it.
+  2. **Offline-First Storage & Resilient Background Sync:**
+     - Ingested messages are saved immediately to local **Room Database** (`AppDatabase`, `ExpenseEntity`) with `syncStatus = PENDING`.
+     - An expedited `OneTimeWorkRequest` is queued with Jetpack **`WorkManager`** using `NetworkType.CONNECTED` constraints and exponential backoff (`BackoffPolicy.EXPONENTIAL`).
+     - Ensures zero data loss even if the device receives an SMS while in airplane mode, degraded connectivity, or reboot cycles.
+  3. **Hardware Keystore Authentication:**
+     - Session tokens and user identity are encrypted via `EncryptedSharedPreferences` backed by the Android hardware Keystore (`MasterKey.KeyScheme.AES256_GCM`).
+     - Cleartext cloud backup is strictly disabled via `data_extraction_rules.xml`.
+  4. **Modern UI/UX with Jetpack Compose (Material 3):**
+     - Dark FinTech aesthetic consistent with the Next.js web portal (Slate `#090D16`, Emerald `#10B981`, Teal `#14B8A6`).
+     - 4 Purpose-built destinations:
+       1. **Dashboard:** Outflow/Inflow summary cards, category progress indicators, recent transactions, and quick sync action.
+       2. **SMS Radar / Simulator:** Educational permission rationale, real bank test scenarios (HDFC UPI, SBI Card, ICICI Salary, Spam OTP), and microsecond parsing telemetry.
+       3. **Transaction Ledger:** Real-time search, category filter chips, and reactive Room Flow collection.
+       4. **Settings & Privacy Center:** Configurable Kong Gateway endpoint (`http://10.0.2.2:8000` default), Keystore token inspector, and TRAI allowlist verification.

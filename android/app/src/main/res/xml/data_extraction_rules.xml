@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="eventflow_secure_prefs.xml" />
+        <exclude domain="database" path="eventflow_local.db" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="eventflow_secure_prefs.xml" />
+        <exclude domain="database" path="eventflow_local.db" />
+    </device-transfer>
+</data-extraction-rules>

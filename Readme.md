@@ -349,3 +349,25 @@ Open `http://localhost:3000` in your browser. All requests automatically proxy t
    - **Live In-Browser Concurrency Stress Runner:** Execute real bursts of 10, 20, or 50 concurrent requests simultaneously through Kong Gateway and inspect real-time latency histograms.
    - **Resiliency & Correctness Laboratory:** Interactive testbeds verifying MySQL `UNIQUE KEY (event_id)` deduplication, Dead Letter Topic (`expense_service.DLT`) poison pill isolation, and eventual consistency lag ($<40\text{ ms}$).
    - **NLP Ingestion Benchmark Matrix:** Empirical evaluation across 220 samples comparing Regex vs Local spaCy vs Cloud Mistral-7B LLM.
+
+---
+
+## 13. Native Android Companion Client (`android/`)
+
+The repository includes a production-grade native Android companion app located in [`android/`](file:///c:/Users/pawan/Desktop/JavaDevPro/expensetrackerCombined/android) built with Kotlin, Jetpack Compose (Material 3), Room Database, and WorkManager.
+
+### Mobile Architecture & Ingestion Flow
+
+1. **Zero-Knowledge Privacy:**
+   - Evaluates incoming SMS in `SmsBroadcastReceiver` using on-device TRAI header allowlisting (`LocalSmsParser.isFinancialSender`). Discards personal 10-digit mobile numbers in memory.
+   - Masks sensitive account numbers to `XX1234` and strips OTPs before persistence or network egress.
+2. **Offline-First Room & WorkManager:**
+   - Ingested financial events are committed locally to Room SQLite with `syncStatus = PENDING`.
+   - `ExpenseSyncWorker` enqueues an expedited background sync with `NetworkType.CONNECTED` constraint to guarantee delivery to Kong Gateway (`POST /v1/ds/message`) even across network loss or device reboots.
+3. **Hardware Keystore Authentication:**
+   - Stores JWT session tokens in `EncryptedSharedPreferences` backed by AES-256 GCM Android Keystore keys.
+4. **4 Purpose-Built Screens:**
+   - **Dashboard:** Inflow/Outflow summary, category spend distribution, and recent transactions.
+   - **SMS Radar Simulator:** Interactive bank testbed (*[HDFC UPI]*, *[SBI Card]*, *[ICICI Salary]*, *[Spam OTP]*), showing live $<0.2\text{ ms}$ on-device parsing telemetry.
+   - **Ledger:** Search and category-filtered transaction history.
+   - **Settings & Privacy Center:** Configurable Kong Gateway endpoint (`http://10.0.2.2:8000` for Android emulator or LAN IP), Keystore token inspector, and TRAI allowlist verification.
