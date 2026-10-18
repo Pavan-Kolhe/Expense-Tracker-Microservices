@@ -156,3 +156,27 @@ This document logs significant architectural and security decisions for the Even
   | **Cloud LLM Baseline (Mistral API)** | 89.5% | 1,150.0 ms | 2,840.0 ms | $14.50 |
   
   *Key Finding:* Modular sliding-window regex extraction boosted deterministic coverage from 65% to **87.3%**, with the hybrid pipeline delivering **sub-millisecond execution (0.119ms p50)** and zero recurring cloud costs or data privacy liabilities.
+
+---
+
+## ADR-005: Dual-Channel Ingestion Architecture & Next.js Analytics Frontend
+
+- **Context:**
+  The EventFlow platform requires both an interviewer-facing demonstration layer and a real-world end-user ingestion channel. In engineering interviews, evaluators have limited time (15–30 minutes) and will not install an untrusted mobile APK on personal devices. However, the production value proposition of an automated expense tracker in India depends on background SMS transaction capture.
+
+- **Decision:**
+  1. **Dual-Channel Strategy:**
+     - **Web Frontend (`frontend/`):** A responsive, high-performance Next.js 16 application with Tailwind CSS, accessible native `<dialog>` modals, and zero-dependency SVG visualizations. Serves as the primary interview showcase: allows evaluators to simulate bank SMS ingestion, observe microsecond NLP extraction, track async Kafka event propagation (`GET /expense/v1/status/{eventId}`), and inspect financial analytics without install friction.
+     - **Mobile Client (`android/`):** Companion Kotlin Android app focused on background SMS/notification ingestion via `BroadcastReceiver` / `NotificationListenerService` with local PII sanitization.
+  2. **Android Permissions & Regulatory Compliance:**
+     - *Google Play SMS Policy (2019):* Outlaws `READ_SMS` and `RECEIVE_SMS` for non-default SMS apps unless approved under the strict Personal Financial Management (PFM) declaration.
+     - *Industry Benchmarks:*
+       - **Truecaller:** Registers as the Android Default SMS App (`ROLE_SMS`), granting full inbox access.
+       - **Axio (Walnut):** Operates under audited Google Play PFM declaration forms.
+       - **CRED / Fold:** Bypasses SMS permissions entirely by leveraging `NotificationListenerService` (`BIND_NOTIFICATION_LISTENER_SERVICE`) to intercept bank transaction push notifications and SMS banners.
+     - *EventFlow Strategy:* Uses local client-side TRAI header filtering (`VM-HDFCBK`, `AX-SBIINB`) and PII sanitization before network dispatch to Kong Gateway (`POST /v1/ds/message`).
+  3. **Frontend Architectural Decisions:**
+     - **Zero External Network Dependencies:** Replaced remote Google Fonts with native system font stacks (`system-ui`), ensuring builds and page loads succeed 100% offline.
+     - **Interactive Kafka Event Visualizer:** Built-in polling client tracks the lifecycle of each transaction from `QUEUED_TO_KAFKA` $\rightarrow$ `PROCESSING` (Spring Boot consumer) $\rightarrow$ `COMPLETED` (MySQL 8.0 committed).
+     - **Dual Ingestion Comparison Toggle:** Evaluators can submit transactions via the Async Kafka path (714 req/s) or Sync Direct DB path (13.8 req/s) directly within the UI to test the W3 benchmark live.
+     - **CORS & Zero-Trust Authentication:** Kong Gateway validates JWT tokens, strips client-provided user headers, and forwards verified identity to backend services.
