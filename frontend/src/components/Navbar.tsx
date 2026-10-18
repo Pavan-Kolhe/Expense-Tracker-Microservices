@@ -1,8 +1,10 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ServiceHealth } from "@/types";
-import { Activity, ShieldCheck, User, LogOut, RefreshCw, Zap } from "lucide-react";
+import { Activity, ShieldCheck, User, LogOut, RefreshCw, Zap, Gauge, LayoutDashboard } from "lucide-react";
 
 interface NavbarProps {
   user: string | null;
@@ -21,27 +23,57 @@ export const Navbar: React.FC<NavbarProps> = ({
   onRefresh,
   isRefreshing,
 }) => {
+  const pathname = usePathname();
   const isHealthy = health.kong && health.expense && health.ds;
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-slate-800 bg-slate-950/80 backdrop-blur-md">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-        {/* Brand */}
-        <div className="flex items-center gap-3">
-          <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
-            <Zap className="h-5 w-5 text-slate-950 stroke-[2.5]" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="font-bold text-lg text-slate-100 tracking-tight">EventFlow</span>
-              <span className="text-[10px] uppercase font-semibold px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                v2.0 Event-Driven
-              </span>
+        {/* Brand & Nav Tabs */}
+        <div className="flex items-center gap-6">
+          <Link href="/" className="flex items-center gap-3 group">
+            <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 group-hover:scale-105 transition-transform">
+              <Zap className="h-5 w-5 text-slate-950 stroke-[2.5]" />
             </div>
-            <p className="text-xs text-slate-400 hidden sm:block">
-              Kafka · Kong Gateway · Local NLP · Spring Boot
-            </p>
-          </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="font-bold text-lg text-slate-100 tracking-tight">EventFlow</span>
+                <span className="text-[10px] uppercase font-semibold px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                  v2.0
+                </span>
+              </div>
+            </div>
+          </Link>
+
+          {/* Navigation Links */}
+          <nav className="hidden sm:flex items-center gap-1.5 bg-slate-900/60 p-1 rounded-xl border border-slate-800">
+            <Link
+              href="/"
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                pathname === "/"
+                  ? "bg-slate-800 text-emerald-400 shadow-sm"
+                  : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/50"
+              }`}
+            >
+              <LayoutDashboard className="h-3.5 w-3.5" />
+              <span>User Dashboard</span>
+            </Link>
+
+            <Link
+              href="/benchmarks"
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                pathname === "/benchmarks"
+                  ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shadow-sm"
+                  : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/50"
+              }`}
+            >
+              <Gauge className="h-3.5 w-3.5 text-emerald-400" />
+              <span>Stress & Benchmarks</span>
+              <span className="text-[9px] bg-emerald-500/20 text-emerald-300 px-1 py-0.2 rounded font-mono font-bold">
+                51.9x
+              </span>
+            </Link>
+          </nav>
         </div>
 
         {/* System Health Indicator & Actions */}
@@ -100,6 +132,28 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
           )}
         </div>
+      </div>
+
+      {/* Mobile Nav Bar */}
+      <div className="sm:hidden px-4 py-2 border-t border-slate-800/80 bg-slate-950/95 flex items-center justify-around">
+        <Link
+          href="/"
+          className={`flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg ${
+            pathname === "/" ? "bg-slate-800 text-emerald-400" : "text-slate-400"
+          }`}
+        >
+          <LayoutDashboard className="h-3.5 w-3.5" />
+          <span>Dashboard</span>
+        </Link>
+        <Link
+          href="/benchmarks"
+          className={`flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg ${
+            pathname === "/benchmarks" ? "bg-emerald-500/20 text-emerald-300" : "text-slate-400"
+          }`}
+        >
+          <Gauge className="h-3.5 w-3.5 text-emerald-400" />
+          <span>Stress & Benchmarks</span>
+        </Link>
       </div>
     </header>
   );

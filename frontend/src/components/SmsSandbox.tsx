@@ -205,7 +205,7 @@ export const SmsSandbox: React.FC<SmsSandboxProps> = ({
       {/* Action Button */}
       <div className="mt-3 flex flex-col sm:flex-row items-center justify-between gap-3">
         <p className="text-[11px] text-slate-500">
-          Sends <code className="text-slate-400">POST /v1/ds/message</code> $\rightarrow$ Local NLP $\rightarrow$ Kafka Topic <code className="text-slate-400">expense_service</code>
+          Sends <code className="text-slate-400">POST /v1/ds/message</code> → Local NLP → Kafka Topic <code className="text-slate-400">expense_service</code>
         </p>
         <button
           onClick={handleParseAndIngest}
