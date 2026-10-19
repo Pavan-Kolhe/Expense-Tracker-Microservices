@@ -123,11 +123,12 @@ class ApiService {
     return await res.json();
   }
 
-  async addExpenseSync(expense: Partial<Expense>): Promise<boolean> {
+  async addExpenseSync(expense: Partial<Expense>, signal?: AbortSignal): Promise<boolean> {
     const res = await fetch(`${API_BASE}/expense/v1/addExpense`, {
       method: "POST",
       headers: this.getAuthHeaders(),
       body: JSON.stringify(expense),
+      signal,
     });
 
     if (!res.ok) {
@@ -137,11 +138,12 @@ class ApiService {
     return await res.json();
   }
 
-  async addExpenseAsync(expense: Partial<Expense>): Promise<{ event_id: string; status: string }> {
+  async addExpenseAsync(expense: Partial<Expense>, signal?: AbortSignal): Promise<{ event_id: string; status: string }> {
     const res = await fetch(`${API_BASE}/expense/v1/addExpenseAsync`, {
       method: "POST",
       headers: this.getAuthHeaders(),
       body: JSON.stringify(expense),
+      signal,
     });
 
     if (!res.ok) {

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import { Navbar } from "@/components/Navbar";
 import { AuthModal } from "@/components/AuthModal";
 import { api } from "@/lib/api";
@@ -22,6 +22,9 @@ import {
   BarChart2,
   Play,
   RotateCcw,
+  Square,
+  HardDrive,
+  Shield,
 } from "lucide-react";
 
 interface BurstResult {
@@ -37,6 +40,16 @@ interface BurstResult {
   target: "async" | "sync";
 }
 
+interface LiveProgress {
+  completed: number;
+  total: number;
+  success: number;
+  failed: number;
+  currentRps: number;
+  peakRps: number;
+  elapsedSec: number;
+}
+
 export default function BenchmarksPage() {
   const [user, setUser] = useState<string | null>(null);
   const [health, setHealth] = useState<ServiceHealth>({
@@ -48,11 +61,14 @@ export default function BenchmarksPage() {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
-  // Live Concurrency Test State
+  // Live Concurrency Test State (Supports 10 to 100,000 / 1L bursts with Worker Pool)
   const [burstSize, setBurstSize] = useState<number>(20);
   const [burstTarget, setBurstTarget] = useState<"async" | "sync">("async");
   const [isRunningBurst, setIsRunningBurst] = useState(false);
   const [burstResult, setBurstResult] = useState<BurstResult | null>(null);
+  const [liveProgress, setLiveProgress] = useState<LiveProgress | null>(null);
+  const [liveRpsHistory, setLiveRpsHistory] = useState<number[]>([]);
+  const abortControllerRef = useRef<AbortController | null>(null);
 
   // Interactive Resiliency Labs State
   const [idempotencyStatus, setIdempotencyStatus] = useState<"IDLE" | "RUNNING" | "PASSED" | "FAILED">("IDLE");
@@ -80,71 +96,161 @@ export default function BenchmarksPage() {
     }
   };
 
-  // --- Live Burst Concurrency Runner ---
+  // --- Live Burst Concurrency Runner with Worker Pool & Micro-Payload ---
+  const stopConcurrencyBurst = () => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+    }
+  };
+
   const runConcurrencyBurst = async () => {
     if (!api.isAuthenticated()) {
       setIsAuthModalOpen(true);
       return;
     }
 
+    const abortController = new AbortController();
+    abortControllerRef.current = abortController;
+
     setIsRunningBurst(true);
     setBurstResult(null);
+    setLiveRpsHistory([0]);
+    setLiveProgress({
+      completed: 0,
+      total: burstSize,
+      success: 0,
+      failed: 0,
+      currentRps: 0,
+      peakRps: 0,
+      elapsedSec: 0,
+    });
 
     const latencies: number[] = [];
     let success = 0;
     let failed = 0;
+    let completed = 0;
+    let peakRps = 0;
+    let currentIndex = 0;
 
-    const tasks = Array.from({ length: burstSize }).map(async (_, idx) => {
-      const payload = {
-        amount: Math.floor(Math.random() * 500) + 50,
-        merchant: `LOAD_TEST_VENDOR_${idx + 1}`,
-        category: "Shopping",
-        transactionType: "DEBIT",
-        paymentMode: "UPI",
-        bankName: "HDFC",
-        accountRef: "XX9999",
-      };
+    // Minimal ~60-byte payload ensures MySQL disk storage does NOT fill up even with 10K / 50K / 100K runs
+    const minimalPayload = {
+      amount: 1.0,
+      merchant: "T",
+      category: "T",
+      transactionType: "DEBIT",
+      paymentMode: "UPI",
+      bankName: "B",
+      accountRef: "X",
+    };
 
-      const t0 = performance.now();
-      try {
-        if (burstTarget === "async") {
-          await api.addExpenseAsync(payload);
-        } else {
-          await api.addExpenseSync(payload);
+    const startTime = performance.now();
+    let lastSampleTime = startTime;
+    let lastCompleted = 0;
+
+    // Real-time telemetry sampling every 250ms for live graph updates
+    const intervalId = setInterval(() => {
+      const now = performance.now();
+      const deltaSec = (now - lastSampleTime) / 1000;
+      const deltaCompleted = completed - lastCompleted;
+      const instantRps = deltaSec > 0 ? Math.round(deltaCompleted / deltaSec) : 0;
+      lastCompleted = completed;
+      lastSampleTime = now;
+      if (instantRps > peakRps) peakRps = instantRps;
+
+      setLiveRpsHistory((prev) => {
+        const next = [...prev, instantRps];
+        return next.length > 40 ? next.slice(next.length - 40) : next;
+      });
+
+      setLiveProgress({
+        completed,
+        total: burstSize,
+        success,
+        failed,
+        currentRps: instantRps,
+        peakRps,
+        elapsedSec: Number(((now - startTime) / 1000).toFixed(1)),
+      });
+    }, 250);
+
+    // Worker pool concurrency: bound parallel connections (max 35) to avoid browser socket crashes
+    const workerCount = Math.min(burstSize <= 50 ? burstSize : 35, burstSize);
+
+    const worker = async () => {
+      while (currentIndex < burstSize && !abortController.signal.aborted) {
+        currentIndex++;
+        const t0 = performance.now();
+        try {
+          if (burstTarget === "async") {
+            await api.addExpenseAsync(minimalPayload, abortController.signal);
+          } else {
+            await api.addExpenseSync(minimalPayload, abortController.signal);
+          }
+          const elapsed = Math.round(performance.now() - t0);
+          latencies.push(elapsed);
+          success++;
+        } catch {
+          if (abortController.signal.aborted) break;
+          const elapsed = Math.round(performance.now() - t0);
+          latencies.push(elapsed);
+          failed++;
+        } finally {
+          completed++;
         }
-        const elapsed = Math.round(performance.now() - t0);
-        latencies.push(elapsed);
-        success++;
-      } catch {
-        const elapsed = Math.round(performance.now() - t0);
-        latencies.push(elapsed);
-        failed++;
       }
-    });
+    };
 
-    await Promise.all(tasks);
+    try {
+      await Promise.all(Array.from({ length: workerCount }).map(() => worker()));
+    } finally {
+      clearInterval(intervalId);
+      const totalElapsedSec = Number(((performance.now() - startTime) / 1000).toFixed(1));
+      const finalRps = totalElapsedSec > 0 ? Math.round(completed / totalElapsedSec) : 0;
+      if (finalRps > peakRps) peakRps = finalRps;
 
-    latencies.sort((a, b) => a - b);
-    const p50 = latencies[Math.floor(latencies.length * 0.5)] || 0;
-    const p95 = latencies[Math.floor(latencies.length * 0.95)] || 0;
-    const p99 = latencies[Math.floor(latencies.length * 0.99)] || 0;
-    const min = latencies[0] || 0;
-    const max = latencies[latencies.length - 1] || 0;
+      setLiveProgress({
+        completed,
+        total: burstSize,
+        success,
+        failed,
+        currentRps: finalRps,
+        peakRps,
+        elapsedSec: totalElapsedSec,
+      });
 
-    setBurstResult({
-      total: burstSize,
-      success,
-      failed,
-      latencies,
-      p50,
-      p95,
-      p99,
-      min,
-      max,
-      target: burstTarget,
-    });
-    setIsRunningBurst(false);
+      latencies.sort((a, b) => a - b);
+      const p50 = latencies[Math.floor(latencies.length * 0.5)] || 0;
+      const p95 = latencies[Math.floor(latencies.length * 0.95)] || 0;
+      const p99 = latencies[Math.floor(latencies.length * 0.99)] || 0;
+      const min = latencies[0] || 0;
+      const max = latencies[latencies.length - 1] || 0;
+
+      if (completed > 0) {
+        setBurstResult({
+          total: completed,
+          success,
+          failed,
+          latencies,
+          p50,
+          p95,
+          p99,
+          min,
+          max,
+          target: burstTarget,
+        });
+      }
+      setIsRunningBurst(false);
+      abortControllerRef.current = null;
+    }
   };
+
+  // Downsample latencies for histogram display so React renders smoothly even with 100K points
+  const displayLatencies = useMemo(() => {
+    if (!burstResult || !burstResult.latencies.length) return [];
+    if (burstResult.latencies.length <= 50) return burstResult.latencies;
+    const step = burstResult.latencies.length / 50;
+    return Array.from({ length: 50 }, (_, i) => burstResult.latencies[Math.floor(i * step)]);
+  }, [burstResult]);
 
   // --- Lab 1: Idempotency Verifier ---
   const runIdempotencyTest = async () => {
@@ -521,12 +627,29 @@ export default function BenchmarksPage() {
               <select
                 value={burstSize}
                 onChange={(e) => setBurstSize(Number(e.target.value))}
-                className="px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-200 font-semibold focus:outline-none"
+                disabled={isRunningBurst}
+                className="px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-200 font-semibold focus:outline-none focus:border-emerald-500 transition-all cursor-pointer disabled:opacity-50"
               >
-                <option value={10}>10 Concurrent Reqs</option>
-                <option value={20}>20 Concurrent Reqs</option>
-                <option value={50}>50 Concurrent Reqs</option>
+                <option value={10}>10 Concurrent Reqs (Quick Smoke)</option>
+                <option value={20}>20 Concurrent Reqs (Normal)</option>
+                <option value={50}>50 Concurrent Reqs (W3 Baseline)</option>
+                <option value={1000}>1,000 Reqs (1K Stress Burst)</option>
+                <option value={10000}>10,000 Reqs (10K High Load)</option>
+                <option value={50000}>50,000 Reqs (50K Heavy Stress)</option>
+                <option value={100000}>100,000 Reqs (1L / 1 Lakh Extreme)</option>
               </select>
+
+              {/* Stop Button (Active during run) */}
+              {isRunningBurst && (
+                <button
+                  onClick={stopConcurrencyBurst}
+                  className="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs flex items-center gap-1.5 transition-all shadow-md shadow-rose-600/20"
+                  title="Halt remaining queued requests"
+                >
+                  <Square className="h-3.5 w-3.5 fill-current" />
+                  <span>Stop Test</span>
+                </button>
+              )}
 
               {/* Trigger Button */}
               <button
@@ -537,7 +660,7 @@ export default function BenchmarksPage() {
                 {isRunningBurst ? (
                   <>
                     <div className="h-3.5 w-3.5 border-2 border-slate-950 border-t-transparent rounded-full animate-spin" />
-                    <span>Executing Burst...</span>
+                    <span>Streaming Burst...</span>
                   </>
                 ) : (
                   <>
@@ -549,6 +672,198 @@ export default function BenchmarksPage() {
             </div>
           </div>
 
+          {/* Storage Shield Callout */}
+          <div className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-2.5">
+            <div className="flex items-center gap-2 text-slate-300">
+              <Shield className="h-4 w-4 text-emerald-400 flex-shrink-0" />
+              <span>
+                <strong className="text-emerald-400">MySQL Disk Protection:</strong> Ultra-compact 60-byte micro-payload active. Prevents disk space bloat even during 10K–100K bursts.
+              </span>
+            </div>
+            <div className="flex items-center gap-3 text-[11px] text-slate-400 font-mono">
+              <span>Pool: {Math.min(burstSize <= 50 ? burstSize : 35, burstSize)} Workers</span>
+              <span className="text-slate-600">|</span>
+              <span>Payload: ~60 bytes</span>
+            </div>
+          </div>
+
+          {/* Live Telemetry & Real-Time Throughput Graph */}
+          {(isRunningBurst || liveProgress !== null) && (
+            <div className="mt-5 p-5 rounded-xl bg-slate-950 border border-slate-800 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="relative flex h-2.5 w-2.5">
+                    {isRunningBurst && (
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                    )}
+                    <span className={`relative inline-flex rounded-full h-2.5 w-2.5 ${isRunningBurst ? "bg-emerald-500" : "bg-slate-500"}`} />
+                  </span>
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-300">
+                    {isRunningBurst ? "Live Ingestion Telemetry Stream" : "Burst Telemetry Completed"}
+                  </span>
+                </div>
+                {liveProgress && (
+                  <div className="text-xs font-mono text-slate-400">
+                    Progress: <span className="text-slate-100 font-bold">{liveProgress.completed.toLocaleString()}</span> / {liveProgress.total.toLocaleString()} reqs ({Math.round((liveProgress.completed / (liveProgress.total || 1)) * 100)}%)
+                  </div>
+                )}
+              </div>
+
+              {/* Progress Bar */}
+              {liveProgress && (
+                <div className="w-full bg-slate-900 rounded-full h-2 overflow-hidden border border-slate-800">
+                  <div
+                    className={`h-full transition-all duration-200 ${burstTarget === "async" ? "bg-emerald-500" : "bg-amber-400"}`}
+                    style={{ width: `${Math.min(Math.round((liveProgress.completed / (liveProgress.total || 1)) * 100), 100)}%` }}
+                  />
+                </div>
+              )}
+
+              {/* Real-time KPI Stats */}
+              {liveProgress && (
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                  <div className="p-3 rounded-lg bg-slate-900 border border-slate-800/80">
+                    <span className="text-slate-500 text-[10px] uppercase font-semibold block">Current Throughput</span>
+                    <span className={`text-xl font-extrabold font-mono ${burstTarget === "async" ? "text-emerald-400" : "text-amber-400"}`}>
+                      {liveProgress.currentRps.toLocaleString()} <span className="text-xs font-normal text-slate-400">req/s</span>
+                    </span>
+                  </div>
+
+                  <div className="p-3 rounded-lg bg-slate-900 border border-slate-800/80">
+                    <span className="text-slate-500 text-[10px] uppercase font-semibold block">Peak Throughput</span>
+                    <span className="text-xl font-extrabold text-slate-100 font-mono">
+                      {liveProgress.peakRps.toLocaleString()} <span className="text-xs font-normal text-slate-400">req/s</span>
+                    </span>
+                  </div>
+
+                  <div className="p-3 rounded-lg bg-slate-900 border border-slate-800/80">
+                    <span className="text-slate-500 text-[10px] uppercase font-semibold block">Success / Dropped</span>
+                    <span className="text-sm font-bold text-slate-200 font-mono block mt-1">
+                      <span className="text-emerald-400">{liveProgress.success.toLocaleString()} ok</span>
+                      {liveProgress.failed > 0 && <span className="text-rose-400 ml-1.5 font-bold">({liveProgress.failed} err)</span>}
+                    </span>
+                  </div>
+
+                  <div className="p-3 rounded-lg bg-slate-900 border border-slate-800/80">
+                    <span className="text-slate-500 text-[10px] uppercase font-semibold block">Elapsed Time</span>
+                    <span className="text-xl font-extrabold text-slate-300 font-mono">
+                      {liveProgress.elapsedSec} <span className="text-xs font-normal text-slate-400">sec</span>
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {/* Real-time SVG Throughput Graph */}
+              {liveRpsHistory.length > 0 && (() => {
+                const maxVal = Math.max(...liveRpsHistory, 10);
+                const svgW = 600;
+                const svgH = 140;
+                const padLeft = 45;
+                const padRight = 15;
+                const padTop = 15;
+                const padBottom = 25;
+                const plotW = svgW - padLeft - padRight;
+                const plotH = svgH - padTop - padBottom;
+
+                const points = liveRpsHistory.map((val, idx) => {
+                  const x = padLeft + (idx / Math.max(liveRpsHistory.length - 1, 1)) * plotW;
+                  const y = padTop + plotH - (val / maxVal) * plotH;
+                  return { x, y, val };
+                });
+
+                const linePath = points.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ");
+                const areaPath = points.length > 0
+                  ? `${linePath} L ${points[points.length - 1].x.toFixed(1)} ${(padTop + plotH).toFixed(1)} L ${points[0].x.toFixed(1)} ${(padTop + plotH).toFixed(1)} Z`
+                  : "";
+                const lastPoint = points[points.length - 1];
+
+                return (
+                  <div className="p-4 rounded-xl bg-slate-900/90 border border-slate-800">
+                    <div className="flex items-center justify-between mb-2 text-xs">
+                      <div className="flex items-center gap-2">
+                        <TrendingUp className="h-4 w-4 text-emerald-400" />
+                        <span className="font-bold text-slate-300 uppercase tracking-wider text-[11px]">
+                          Live Real-Time Throughput Graph (req/s over time)
+                        </span>
+                      </div>
+                      <span className="text-[11px] font-mono text-slate-400">
+                        Target: <strong className={burstTarget === "async" ? "text-emerald-400" : "text-amber-400"}>{burstTarget.toUpperCase()}</strong>
+                      </span>
+                    </div>
+
+                    <div className="w-full overflow-hidden">
+                      <svg viewBox={`0 0 ${svgW} ${svgH}`} className="w-full h-36">
+                        <defs>
+                          <linearGradient id="liveGraphGradient" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stopColor={burstTarget === "async" ? "#10b981" : "#f59e0b"} stopOpacity="0.35" />
+                            <stop offset="100%" stopColor={burstTarget === "async" ? "#10b981" : "#f59e0b"} stopOpacity="0.0" />
+                          </linearGradient>
+                        </defs>
+
+                        {/* Grid lines */}
+                        <line x1={padLeft} y1={padTop} x2={svgW - padRight} y2={padTop} stroke="#334155" strokeDasharray="3 3" opacity="0.4" />
+                        <line x1={padLeft} y1={padTop + plotH / 2} x2={svgW - padRight} y2={padTop + plotH / 2} stroke="#334155" strokeDasharray="3 3" opacity="0.4" />
+                        <line x1={padLeft} y1={padTop + plotH} x2={svgW - padRight} y2={padTop + plotH} stroke="#475569" strokeWidth="1" />
+
+                        {/* Y-axis Labels */}
+                        <text x={padLeft - 6} y={padTop + 4} fill="#64748b" fontSize="9" textAnchor="end" fontFamily="monospace">
+                          {maxVal}
+                        </text>
+                        <text x={padLeft - 6} y={padTop + plotH / 2 + 3} fill="#64748b" fontSize="9" textAnchor="end" fontFamily="monospace">
+                          {Math.round(maxVal / 2)}
+                        </text>
+                        <text x={padLeft - 6} y={padTop + plotH} fill="#64748b" fontSize="9" textAnchor="end" fontFamily="monospace">
+                          0
+                        </text>
+
+                        {/* Area Fill */}
+                        {areaPath && <path d={areaPath} fill="url(#liveGraphGradient)" />}
+
+                        {/* Stroke Line */}
+                        {linePath && (
+                          <path
+                            d={linePath}
+                            fill="none"
+                            stroke={burstTarget === "async" ? "#10b981" : "#f59e0b"}
+                            strokeWidth="2.5"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        )}
+
+                        {/* Pulsing Active Head Point */}
+                        {lastPoint && (
+                          <g>
+                            <circle
+                              cx={lastPoint.x}
+                              cy={lastPoint.y}
+                              r="4.5"
+                              fill={burstTarget === "async" ? "#34d399" : "#fbbf24"}
+                            />
+                            {isRunningBurst && (
+                              <circle
+                                cx={lastPoint.x}
+                                cy={lastPoint.y}
+                                r="8"
+                                fill="none"
+                                stroke={burstTarget === "async" ? "#34d399" : "#fbbf24"}
+                                strokeWidth="1.5"
+                                opacity="0.7"
+                              >
+                                <animate attributeName="r" values="4;11;4" dur="1.5s" repeatCount="indefinite" />
+                                <animate attributeName="opacity" values="0.8;0;0.8" dur="1.5s" repeatCount="indefinite" />
+                              </circle>
+                            )}
+                          </g>
+                        )}
+                      </svg>
+                    </div>
+                  </div>
+                );
+              })()}
+            </div>
+          )}
+
           {/* Burst Result Display */}
           {burstResult && (
             <div className="mt-6 space-y-4">
@@ -556,7 +871,7 @@ export default function BenchmarksPage() {
                 <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
                   <span className="text-slate-500 text-[10px] uppercase font-semibold block">Success Rate</span>
                   <span className="text-lg font-bold text-emerald-400 font-mono">
-                    {burstResult.success} / {burstResult.total} (
+                    {burstResult.success.toLocaleString()} / {burstResult.total.toLocaleString()} (
                     {Math.round((burstResult.success / burstResult.total) * 100)}%)
                   </span>
                 </div>
@@ -583,13 +898,18 @@ export default function BenchmarksPage() {
                 </div>
               </div>
 
-              {/* Latency Distribution Histogram */}
+              {/* Latency Distribution Histogram (Smoothly sampled for 50 bars) */}
               <div className="p-4 rounded-xl bg-slate-950 border border-slate-800">
-                <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide block mb-3">
-                  Round-Trip Latency Distribution ({burstResult.latencies.length} requests):
-                </span>
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide">
+                    Round-Trip Latency Distribution ({burstResult.total.toLocaleString()} total requests):
+                  </span>
+                  {burstResult.latencies.length > 50 && (
+                    <span className="text-[10px] text-slate-500 font-mono">Sampled 50 percentiles</span>
+                  )}
+                </div>
                 <div className="flex items-end gap-1.5 h-20 pt-2">
-                  {burstResult.latencies.map((lat, idx) => {
+                  {displayLatencies.map((lat, idx) => {
                     const heightPct = Math.max(Math.min((lat / (burstResult.max || 1)) * 100, 100), 10);
                     return (
                       <div

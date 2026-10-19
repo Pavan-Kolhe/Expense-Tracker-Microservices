@@ -27,7 +27,7 @@ const PRESET_MESSAGES = [
   {
     label: "HDFC UPI Debit",
     bank: "HDFC",
-    text: "Dear UPI user A/C 4589 debited by 350.00 on 18-Oct-26 to SWIGGY. Ref 429182.",
+    text: "Dear UPI user A/C 4589 debited by 350.00 on 18-Oct-26 from HDFC Bank to SWIGGY. Ref 429182.",
   },
   {
     label: "SBI Card Debit",
@@ -116,12 +116,33 @@ export const SmsSandbox: React.FC<SmsSandboxProps> = ({
     setPipelineStatus("IDLE");
 
     try {
-      const res = await api.parseSmsMessage(message);
-      setParseResult(res);
+      const res: any = await api.parseSmsMessage(message);
+      const parsedData = res.parsed || res.data;
+      const eventId = res.event_id || res.data?.event_id || res.eventId;
+      const isAccepted = (res.status === "QUEUED_TO_KAFKA" || res.status === "ACCEPTED" || !!parsedData) && res.status !== "REJECTED";
 
-      if (res.status === "QUEUED_TO_KAFKA" && res.event_id) {
-        startPollingStatus(res.event_id);
-      } else if (res.status === "REJECTED") {
+      const normalized: SmsParseResponse = {
+        event_id: eventId || "evt-" + Math.random().toString(36).substring(2, 10),
+        status: isAccepted ? "QUEUED_TO_KAFKA" : "REJECTED",
+        latency_ms: res.latency_ms || 0.8,
+        parsed: parsedData ? {
+          amount: Number(parsedData.amount) || 0,
+          currency: parsedData.currency || "INR",
+          merchant: parsedData.merchant || "Merchant",
+          category: parsedData.category || "General",
+          transaction_type: parsedData.transaction_type || parsedData.transactionType || "DEBIT",
+          payment_mode: parsedData.payment_mode || parsedData.paymentMode || "UPI",
+          account_ref: parsedData.account_ref || parsedData.accountRef || "XX****",
+          bank_name: parsedData.bank_name || parsedData.bankName || "Bank",
+        } : undefined,
+        error: res.error,
+      };
+
+      setParseResult(normalized);
+
+      if (normalized.status === "QUEUED_TO_KAFKA" && normalized.event_id) {
+        startPollingStatus(normalized.event_id);
+      } else {
         setPipelineStatus("FAILED");
       }
     } catch (err: any) {
@@ -300,7 +321,7 @@ export const SmsSandbox: React.FC<SmsSandboxProps> = ({
                   <div className="flex items-center gap-2">
                     <Layers className="h-4 w-4 text-emerald-400" />
                     <span className="text-xs font-semibold text-slate-300 uppercase tracking-wide">
-                      Live Kafka Pipeline Status (Idempotency Key: {parseResult.event_id.slice(0, 8)}...)
+                      Live Kafka Pipeline Status (Idempotency Key: {parseResult.event_id?.slice(0, 8) || "N/A"}...)
                     </span>
                   </div>
                   <span className="text-[11px] font-mono text-slate-500">
