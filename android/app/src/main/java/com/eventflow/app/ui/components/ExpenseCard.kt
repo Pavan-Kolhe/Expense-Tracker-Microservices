@@ -18,8 +18,10 @@ import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.CloudUpload
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.SyncProblem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -54,6 +56,7 @@ import java.util.Locale
 fun ExpenseCard(
     expense: ExpenseItem,
     modifier: Modifier = Modifier,
+    onDelete: (() -> Unit)? = null,
     onClick: (() -> Unit)? = null
 ) {
     val isCredit = expense.transactionType == TransactionType.CREDIT
@@ -180,6 +183,21 @@ fun ExpenseCard(
                             )
                         }
                     }
+                }
+            }
+
+            if (onDelete != null) {
+                Spacer(modifier = Modifier.width(6.dp))
+                IconButton(
+                    onClick = onDelete,
+                    modifier = Modifier.size(28.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Delete,
+                        contentDescription = "Delete transaction",
+                        tint = Slate500,
+                        modifier = Modifier.size(16.dp)
+                    )
                 }
             }
         }

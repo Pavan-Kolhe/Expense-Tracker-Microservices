@@ -9,16 +9,16 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.ui.graphics.vector.ImageVector
 
 sealed class Screen(val route: String, val title: String, val icon: ImageVector? = null) {
-    object Dashboard : Screen("dashboard", "Dashboard", Icons.Default.Home)
-    object SmsSimulator : Screen("sms_simulator", "SMS Radar", Icons.Default.Message)
-    object History : Screen("history", "Ledger", Icons.Default.History)
+    object Dashboard : Screen("dashboard", "Home", Icons.Default.Home)
+    object History : Screen("history", "Expenses", Icons.Default.History)
+    object SmsSimulator : Screen("sms_simulator", "Auto-Track", Icons.Default.Message)
     object Settings : Screen("settings", "Settings", Icons.Default.Settings)
     object Auth : Screen("auth", "Sign In")
 }
 
 val BottomNavItems = listOf(
     Screen.Dashboard,
-    Screen.SmsSimulator,
     Screen.History,
+    Screen.SmsSimulator,
     Screen.Settings
 )

@@ -33,6 +33,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,6 +52,7 @@ import com.eventflow.app.ui.theme.Slate500
 import com.eventflow.app.ui.theme.Slate800
 import com.eventflow.app.ui.theme.Slate900
 import com.eventflow.app.ui.theme.Slate950
+import kotlinx.coroutines.launch
 
 @Composable
 fun SettingsScreen(
@@ -59,6 +61,7 @@ fun SettingsScreen(
 ) {
     val context = LocalContext.current
     val app = context.applicationContext as EventFlowApplication
+    val scope = rememberCoroutineScope()
     val session = app.authRepository.getSession()
 
     var gatewayUrl by remember { mutableStateOf(session.gatewayUrl) }
@@ -251,6 +254,45 @@ fun SettingsScreen(
                         style = MaterialTheme.typography.labelSmall,
                         color = Slate500
                     )
+                }
+            }
+        }
+
+        // Data Management Card
+        item {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                color = Slate900
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Text(
+                        text = "Data Management",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = "Clear all local expenses and start fresh with daily tracking.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Slate400
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Button(
+                        onClick = {
+                            scope.launch {
+                                app.expenseRepository.clearAllExpenses()
+                                Toast.makeText(context, "Local expenses cleared", Toast.LENGTH_SHORT).show()
+                            }
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Slate800,
+                            contentColor = Rose400
+                        ),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text("Clear All Local Expenses")
+                    }
                 }
             }
         }

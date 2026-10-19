@@ -107,12 +107,12 @@ fun SmsSimulatorScreen(modifier: Modifier = Modifier) {
     ) {
         item {
             Text(
-                text = "SMS Interceptor Radar",
+                text = "Auto-Track & Bank Radar",
                 style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onBackground
             )
             Text(
-                text = "On-device TRAI header validation, microsecond regex parsing, and PII sanitization",
+                text = "Automated bank SMS tracking with 100% on-device parsing & zero privacy leakage",
                 style = MaterialTheme.typography.bodyMedium,
                 color = Slate400
             )

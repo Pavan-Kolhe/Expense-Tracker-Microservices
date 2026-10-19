@@ -112,4 +112,12 @@ class ExpenseRepository(
             Result.failure(e)
         }
     }
+
+    suspend fun deleteExpense(eventId: String) {
+        expenseDao.deleteByEventId(eventId)
+    }
+
+    suspend fun clearAllExpenses() {
+        expenseDao.clearAll()
+    }
 }

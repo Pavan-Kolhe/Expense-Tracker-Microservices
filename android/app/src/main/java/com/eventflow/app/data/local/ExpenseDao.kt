@@ -24,6 +24,12 @@ interface ExpenseDao {
     @Query("SELECT * FROM expenses WHERE eventId = :eventId LIMIT 1")
     suspend fun getByEventId(eventId: String): ExpenseEntity?
 
+    @Query("DELETE FROM expenses WHERE eventId = :eventId")
+    suspend fun deleteByEventId(eventId: String)
+
+    @Query("DELETE FROM expenses WHERE id = :id")
+    suspend fun deleteById(id: Long)
+
     @Query("DELETE FROM expenses")
     suspend fun clearAll()
 }

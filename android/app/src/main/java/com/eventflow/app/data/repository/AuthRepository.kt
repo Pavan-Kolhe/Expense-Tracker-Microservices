@@ -55,6 +55,14 @@ class AuthRepository(
         }
     }
 
+    fun loginOffline(username: String = "Daily User") {
+        secureStorage.saveSession(
+            token = "offline-guest-token",
+            username = username,
+            userId = "local-guest-1"
+        )
+    }
+
     fun logout() {
         secureStorage.clearSession()
     }

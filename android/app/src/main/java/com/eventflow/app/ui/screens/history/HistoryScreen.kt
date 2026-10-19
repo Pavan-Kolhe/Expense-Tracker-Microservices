@@ -1,5 +1,6 @@
 package com.eventflow.app.ui.screens.history
 
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -30,6 +31,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,6 +46,7 @@ import com.eventflow.app.ui.theme.Slate500
 import com.eventflow.app.ui.theme.Slate800
 import com.eventflow.app.ui.theme.Slate900
 import com.eventflow.app.ui.theme.Slate950
+import kotlinx.coroutines.launch
 
 val CATEGORIES = listOf("All", "Food & Dining", "Shopping", "Travel & Mobility", "Utilities & Bills", "Entertainment", "Investment & Savings")
 
@@ -51,6 +54,7 @@ val CATEGORIES = listOf("All", "Food & Dining", "Shopping", "Travel & Mobility",
 fun HistoryScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val app = context.applicationContext as EventFlowApplication
+    val scope = rememberCoroutineScope()
     val expenses by app.expenseRepository.getExpensesFlow().collectAsState(initial = emptyList())
 
     var search by remember { mutableStateOf("") }
@@ -158,7 +162,15 @@ fun HistoryScreen(modifier: Modifier = Modifier) {
                 modifier = Modifier.fillMaxSize()
             ) {
                 items(filtered, key = { it.eventId }) { expense ->
-                    ExpenseCard(expense = expense)
+                    ExpenseCard(
+                        expense = expense,
+                        onDelete = {
+                            scope.launch {
+                                app.expenseRepository.deleteExpense(expense.eventId)
+                                Toast.makeText(context, "Deleted ${expense.merchant}", Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    )
                 }
             }
         }

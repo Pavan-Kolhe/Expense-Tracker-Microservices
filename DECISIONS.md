@@ -210,3 +210,33 @@ This document logs significant architectural and security decisions for the Even
        2. **SMS Radar / Simulator:** Educational permission rationale, real bank test scenarios (HDFC UPI, SBI Card, ICICI Salary, Spam OTP), and microsecond parsing telemetry.
        3. **Transaction Ledger:** Real-time search, category filter chips, and reactive Room Flow collection.
        4. **Settings & Privacy Center:** Configurable Kong Gateway endpoint (`http://10.0.2.2:8000` default), Keystore token inspector, and TRAI allowlist verification.
+
+
+---
+
+## ADR-007: Daily Expense Tracking Autonomy, Offline-First Guest Architecture & Manual Ingestion Pipeline
+
+- **Date:** 2026-10-19
+- **Status:** Accepted
+- **Context:**
+  While the initial prototype emphasized SDE evaluation concepts (SMS sandbox telemetry, Kong gateway testing), a production expense tracker must serve real daily users who need immediate utility regardless of backend availability. In real-world daily scenarios:
+  1. Users frequently make cash, manual card, or non-SMS transactions (e.g., street food, small vendor cash payments) requiring quick manual entry.
+  2. Cloud backends (Docker/Kong/Kubernetes) may be temporarily unreachable due to network connectivity, cloud outages, or local development environments (e.g., testing via Appetize.io or offline mobile devices).
+  3. Users require proactive daily financial feedback: monthly budget progress, remaining limit alerts, and granular control to delete mistaken entries or purge local data.
+
+- **Decision:**
+  1. **Zero-Setup Offline Guest Mode:**
+     - Added `loginOffline()` to `AuthRepository` backed by `SecureStorage`.
+     - Users can immediately bypass remote auth with 1 tap on the sign-in screen, granting full offline access to Room DB, analytics, and manual tracking without requiring a backend server.
+  2. **Manual Ingestion Engine (`AddExpenseDialog`):**
+     - Floating Action Button (+) and Quick Action on the Home Dashboard triggering a Material 3 dialog.
+     - Captures Amount (₹ INR), Merchant/Description, Category (Food & Dining, Shopping, Travel, Bills, Entertainment, Health, General), Transaction Type (Expense vs Income), and Payment Mode (UPI, Card, Cash, NetBanking).
+     - Generates UUID `eventId`, commits immediately to local Room DB with instant reactive UI Flow updates, and triggers background `ExpenseSyncWorker` for opportunistic cloud sync.
+  3. **Daily Budgeting & Threshold Warning Engine:**
+     - Integrated real-time Monthly Budget tracking widget with linear progress bars.
+     - Dynamic threshold styling: Emerald under 70%, Amber at 70–90%, and Rose alert when exceeding 90% budget.
+  4. **Configurable Cloud Gateway URL:**
+     - Integrated dynamic Gateway URL configuration directly on the Auth screen and Settings screen, enabling seamless switching between local emulators (`10.0.2.2`), LAN IPs (`192.168.x.x`), and public tunnel URLs (`localtunnel`, `ngrok`, `cloudflared`) without app reinstalls.
+  5. **Data Ownership & Management:**
+     - Added item-level deletion (`deleteByEventId`) with instant local Room DB removal.
+     - Added one-click database purge (`clearAllExpenses`) in Settings for reset.

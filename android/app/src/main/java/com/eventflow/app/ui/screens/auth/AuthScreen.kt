@@ -50,6 +50,7 @@ import com.eventflow.app.ui.theme.Emerald500
 import com.eventflow.app.ui.theme.Emerald950
 import com.eventflow.app.ui.theme.Slate100
 import com.eventflow.app.ui.theme.Slate400
+import com.eventflow.app.ui.theme.Slate500
 import com.eventflow.app.ui.theme.Slate800
 import com.eventflow.app.ui.theme.Slate900
 import com.eventflow.app.ui.theme.Slate950
@@ -68,6 +69,8 @@ fun AuthScreen(
     var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var isLoading by remember { mutableStateOf(false) }
+    var showServerConfig by remember { mutableStateOf(false) }
+    var gatewayUrl by remember { mutableStateOf(app.secureStorage.getSession().gatewayUrl) }
 
     Column(
         modifier = modifier
@@ -96,85 +99,78 @@ fun AuthScreen(
         Spacer(modifier = Modifier.height(16.dp))
 
         Text(
-            text = if (isLoginMode) "Sign In to EventFlow" else "Create Account",
+            text = "EventFlow",
             style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.colorScheme.onBackground
         )
         Text(
-            text = "Kong Gateway Edge JWT Authentication",
+            text = "Smart Daily Expense Tracker & SMS Radar",
             style = MaterialTheme.typography.bodyMedium,
             color = Slate400
         )
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        // Quick Demo Fast-Track Card
+        // Daily Tracker: Offline Mode Card
         Surface(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(14.dp),
+            shape = RoundedCornerShape(16.dp),
             color = Slate900
         ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
+            Column(modifier = Modifier.padding(16.dp)) {
                 Row(
-                    modifier = Modifier.weight(1f),
-                    verticalAlignment = Alignment.CenterVertically
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Icon(Icons.Default.Bolt, contentDescription = null, tint = Emerald400)
-                    Spacer(modifier = Modifier.width(10.dp))
-                    Column {
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Interviewer Quick Access",
-                            style = MaterialTheme.typography.titleMedium.copy(fontSize = 13.sp),
-                            color = MaterialTheme.colorScheme.onSurface
+                            text = "Daily Offline Mode",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = Emerald400
                         )
                         Text(
-                            text = "Auto-login as demo candidate",
-                            style = MaterialTheme.typography.labelSmall,
+                            text = "Store all expenses privately on device without a server",
+                            style = MaterialTheme.typography.bodySmall,
                             color = Slate400
                         )
                     }
-                }
 
-                Button(
-                    onClick = {
-                        isLoading = true
-                        scope.launch {
-                            val res = app.authRepository.login("demo_sde", "SdePass@123")
-                            if (res.isSuccess) {
-                                isLoading = false
-                                Toast.makeText(context, "Logged in as demo_sde", Toast.LENGTH_SHORT).show()
-                                onAuthSuccess()
-                            } else {
-                                // Try signup if user doesn't exist yet
-                                val signupRes = app.authRepository.signup("demo_sde", "SdePass@123")
-                                isLoading = false
-                                if (signupRes.isSuccess) {
-                                    Toast.makeText(context, "Created & Logged in as demo_sde", Toast.LENGTH_SHORT).show()
-                                    onAuthSuccess()
-                                } else {
-                                    Toast.makeText(context, "Demo login failed. Check Gateway URL in settings.", Toast.LENGTH_LONG).show()
-                                }
-                            }
-                        }
-                    },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Emerald500,
-                        contentColor = Slate950
-                    ),
-                    shape = RoundedCornerShape(10.dp)
-                ) {
-                    Text(text = "One-Click", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    Button(
+                        onClick = {
+                            app.authRepository.loginOffline("Daily User")
+                            Toast.makeText(context, "Welcome! Running in Local Offline Mode", Toast.LENGTH_SHORT).show()
+                            onAuthSuccess()
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Emerald500,
+                            contentColor = Slate950
+                        ),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text(text = "Use Offline", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    }
                 }
             }
         }
 
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(modifier = Modifier.weight(1f).height(1.dp).background(Slate800))
+            Text(
+                text = " OR CLOUD SYNC ",
+                style = MaterialTheme.typography.labelSmall,
+                color = Slate500,
+                modifier = Modifier.padding(horizontal = 8.dp)
+            )
+            Box(modifier = Modifier.weight(1f).height(1.dp).background(Slate800))
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
 
         // Username Field
         OutlinedTextField(
@@ -193,7 +189,7 @@ fun AuthScreen(
             shape = RoundedCornerShape(12.dp)
         )
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(10.dp))
 
         // Password Field
         OutlinedTextField(
@@ -213,7 +209,7 @@ fun AuthScreen(
             shape = RoundedCornerShape(12.dp)
         )
 
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(14.dp))
 
         Button(
             onClick = {
@@ -235,7 +231,7 @@ fun AuthScreen(
                         Toast.makeText(context, "Success!", Toast.LENGTH_SHORT).show()
                         onAuthSuccess()
                     } else {
-                        Toast.makeText(context, "Error: ${result.exceptionOrNull()?.message}", Toast.LENGTH_LONG).show()
+                        Toast.makeText(context, "Cloud sync error: ${result.exceptionOrNull()?.message}", Toast.LENGTH_LONG).show()
                     }
                 }
             },
@@ -253,19 +249,65 @@ fun AuthScreen(
                 CircularProgressIndicator(color = Slate950, modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
             } else {
                 Text(
-                    text = if (isLoginMode) "Sign In" else "Create Account",
+                    text = if (isLoginMode) "Sign In & Sync" else "Create Cloud Account",
                     fontWeight = FontWeight.Bold
                 )
             }
         }
 
-        Spacer(modifier = Modifier.height(14.dp))
+        Spacer(modifier = Modifier.height(8.dp))
 
-        TextButton(onClick = { isLoginMode = !isLoginMode }) {
-            Text(
-                text = if (isLoginMode) "Don't have an account? Sign Up" else "Already have an account? Sign In",
-                color = Emerald400
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            TextButton(onClick = { isLoginMode = !isLoginMode }) {
+                Text(
+                    text = if (isLoginMode) "Sign Up" else "Sign In",
+                    color = Emerald400,
+                    fontSize = 13.sp
+                )
+            }
+
+            TextButton(onClick = { showServerConfig = !showServerConfig }) {
+                Text(
+                    text = if (showServerConfig) "Hide Server URL" else "Server Config",
+                    color = Slate400,
+                    fontSize = 13.sp
+                )
+            }
+        }
+
+        if (showServerConfig) {
+            Spacer(modifier = Modifier.height(8.dp))
+            OutlinedTextField(
+                value = gatewayUrl,
+                onValueChange = { gatewayUrl = it },
+                label = { Text("Gateway URL (Kong / Local / Tunnel)") },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = Emerald500,
+                    unfocusedBorderColor = Slate800,
+                    focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                    unfocusedTextColor = MaterialTheme.colorScheme.onSurface
+                ),
+                shape = RoundedCornerShape(10.dp)
             )
+            Spacer(modifier = Modifier.height(6.dp))
+            Button(
+                onClick = {
+                    app.secureStorage.setGatewayUrl(gatewayUrl)
+                    app.reinitNetwork()
+                    Toast.makeText(context, "Saved Server URL: $gatewayUrl", Toast.LENGTH_SHORT).show()
+                },
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(containerColor = Slate800, contentColor = Emerald400),
+                shape = RoundedCornerShape(10.dp)
+            ) {
+                Text(text = "Save Server URL", fontSize = 12.sp)
+            }
         }
     }
 }

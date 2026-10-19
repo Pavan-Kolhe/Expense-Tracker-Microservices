@@ -354,7 +354,23 @@ Open `http://localhost:3000` in your browser. All requests automatically proxy t
 
 ## 13. Native Android Companion Client (`android/`)
 
-The repository includes a production-grade native Android companion app located in [`android/`](file:///c:/Users/pawan/Desktop/JavaDevPro/expensetrackerCombined/android) built with Kotlin, Jetpack Compose (Material 3), Room Database, and WorkManager.
+The repository includes a production-grade native Android companion app located in [`android/`](file:///c:/Users/pawan/Desktop/JavaDevPro/expensetrackerCombined/android) built with Kotlin, Jetpack Compose (Material 3), Room Database, and WorkManager. It functions both as an automated bank SMS radar and as a daily personal expense tracker.
+
+### Daily Expense Tracker Capabilities
+
+1. **Daily Offline Mode (Zero-Setup Guest Access):**
+   - 1-tap entry on the login screen to start tracking expenses immediately on-device. No Docker, backend server, or internet connection required.
+2. **Manual Expense Entry (+):**
+   - Interactive dialog accessible directly from the Home screen.
+   - Enter Amount (₹ INR), Merchant/Title, Category (Food & Dining, Shopping, Travel, Bills, Entertainment, Health, General), Transaction Type (Expense vs Income), and Payment Mode (UPI, Card, Cash, NetBanking).
+   - Instantly updates local Room DB and reactive Jetpack Compose UI with zero latency.
+3. **Monthly Budget Tracking & Visual Progress:**
+   - Real-time monthly spend counter and remaining limit display with color-coded alerts (Emerald $<70\%$, Amber $70\text{--}90\%$, Rose $>90\%$).
+4. **Data Ownership & Management:**
+   - Item-level transaction deletion with instant room deletion.
+   - One-click "Clear All Local Expenses" purge in Settings for clean testing or ledger reset.
+5. **Configurable Server Gateway:**
+   - Gateway URL can be configured directly from the login screen or settings (supports Android emulator `10.0.2.2`, LAN IP `192.168.x.x`, or remote cloud tunnels like `localtunnel`/`ngrok`/`cloudflared`).
 
 ### Mobile Architecture & Ingestion Flow
 
@@ -366,8 +382,21 @@ The repository includes a production-grade native Android companion app located 
    - `ExpenseSyncWorker` enqueues an expedited background sync with `NetworkType.CONNECTED` constraint to guarantee delivery to Kong Gateway (`POST /v1/ds/message`) even across network loss or device reboots.
 3. **Hardware Keystore Authentication:**
    - Stores JWT session tokens in `EncryptedSharedPreferences` backed by AES-256 GCM Android Keystore keys.
-4. **4 Purpose-Built Screens:**
-   - **Dashboard:** Inflow/Outflow summary, category spend distribution, and recent transactions.
-   - **SMS Radar Simulator:** Interactive bank testbed (*[HDFC UPI]*, *[SBI Card]*, *[ICICI Salary]*, *[Spam OTP]*), showing live $<0.2\text{ ms}$ on-device parsing telemetry.
-   - **Ledger:** Search and category-filtered transaction history.
-   - **Settings & Privacy Center:** Configurable Kong Gateway endpoint (`http://10.0.2.2:8000` for Android emulator or LAN IP), Keystore token inspector, and TRAI allowlist verification.
+4. **4 Purpose-Built Destinations:**
+   - **Home (Dashboard):** Outflow/Inflow summary, Monthly Budget progress card, Quick Action row (`[+ Add Expense]`, `[Auto-Radar]`), category spend bars, and recent transactions with delete actions.
+   - **Expenses (Ledger):** Full searchable ledger with category filter chips and deletion actions.
+   - **Auto-Track (SMS Radar):** Smart Indian bank SMS detection engine with interactive test presets (*[HDFC UPI]*, *[SBI Card]*, *[ICICI Salary]*, *[Spam OTP]*), showing $<0.2\text{ ms}$ on-device parsing telemetry.
+   - **Settings & Privacy Center:** Configurable Kong Gateway endpoint, Keystore token inspector, TRAI allowlist verification, and Data Management purge tools.
+
+### Building & Testing the APK
+
+```powershell
+cd android
+cmd /c ".\gradlew.bat assembleDebug"
+```
+
+The compiled standalone APK is located at:
+`android/app/build/outputs/apk/debug/app-debug.apk`
+
+- **Cloud Browser Testing:** Drag & drop `app-debug.apk` onto [Appetize.io/upload](https://appetize.io/upload) to run and test immediately in your web browser.
+- **Physical Phone Install:** Sideload via USB (`adb install -r app-debug.apk`) or share the file via WhatsApp / Google Drive.
