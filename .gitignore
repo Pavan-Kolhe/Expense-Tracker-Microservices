@@ -27,4 +27,5 @@ apache-jmeter-*/
 
 # Java/Spring Boot Build Folders
 **/.gradle/
-
+**/local.properties
+android/build_err.txt

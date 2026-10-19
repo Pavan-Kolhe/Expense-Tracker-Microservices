@@ -16,10 +16,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.ElectricBolt
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Sparkles
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -48,6 +48,7 @@ import com.eventflow.app.EventFlowApplication
 import com.eventflow.app.ui.theme.Emerald400
 import com.eventflow.app.ui.theme.Emerald500
 import com.eventflow.app.ui.theme.Emerald950
+import com.eventflow.app.ui.theme.Slate100
 import com.eventflow.app.ui.theme.Slate400
 import com.eventflow.app.ui.theme.Slate800
 import com.eventflow.app.ui.theme.Slate900
@@ -124,7 +125,7 @@ fun AuthScreen(
                     modifier = Modifier.weight(1f),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.Sparkles, contentDescription = null, tint = Emerald400)
+                    Icon(Icons.Default.Bolt, contentDescription = null, tint = Emerald400)
                     Spacer(modifier = Modifier.width(10.dp))
                     Column {
                         Text(

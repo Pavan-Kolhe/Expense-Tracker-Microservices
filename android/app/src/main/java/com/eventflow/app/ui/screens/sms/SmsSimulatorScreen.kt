@@ -1,6 +1,7 @@
 package com.eventflow.app.ui.screens.sms
 
 import android.widget.Toast
+import java.util.Locale
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
