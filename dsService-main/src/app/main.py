@@ -51,7 +51,8 @@ def create_app():
 
         if producer:
             kafka_headers = [('correlation_id', correlation_id.encode('utf-8'))]
-            producer.send('expense_service', value=result, headers=kafka_headers)
+            kafka_key = str(user_id).encode('utf-8') if user_id else None
+            producer.send('expense_service', key=kafka_key, value=result, headers=kafka_headers)
             print(f"[Trace: {correlation_id}] Event {event_id} produced to Kafka for user: {user_id}")
 
         resp = jsonify({

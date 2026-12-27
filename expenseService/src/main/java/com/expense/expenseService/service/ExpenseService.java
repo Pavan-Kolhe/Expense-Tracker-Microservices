@@ -9,9 +9,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.AllArgsConstructor;
 import org.apache.logging.log4j.util.Strings;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Objects;
@@ -46,20 +47,22 @@ public class ExpenseService {
 
     public boolean createExpense(ExpenseDto expenseDto){
         setCurrency(expenseDto);
+        Expense expense = objectMapper.convertValue(expenseDto, Expense.class);
+        if (expense.getEventId() == null && expenseDto.getEventId() != null) {
+            expense.setEventId(expenseDto.getEventId());
+        }
+        if (expense.getUserId() == null && expenseDto.getUserId() != null) {
+            expense.setUserId(expenseDto.getUserId());
+        }
         try{
-            Expense expense = objectMapper.convertValue(expenseDto, Expense.class);
-            if (expense.getEventId() == null && expenseDto.getEventId() != null) {
-                expense.setEventId(expenseDto.getEventId());
-            }
-            if (expense.getUserId() == null && expenseDto.getUserId() != null) {
-                expense.setUserId(expenseDto.getUserId());
-            }
             expenseRepository.save(expense);
             return true;
-        }catch(Exception ex){
-            System.err.println("ExpenseService.createExpense FAILED for eventId: " + expenseDto.getEventId() + ", error: " + ex.getMessage());
-            ex.printStackTrace();
-            return false;
+        }catch(DataIntegrityViolationException ex){
+            String eventId = expense.getEventId();
+            if(eventId != null && !eventId.isEmpty() && expenseRepository.existsByEventId(eventId)){
+                return false; // Duplicate event_id race caught idempotently; do not route to DLT
+            }
+            throw ex;
         }
     }
     private void setCurrency(ExpenseDto expenseDto){

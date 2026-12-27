@@ -4,6 +4,7 @@ import com.expense.expenseService.dto.ExpenseDto;
 import com.expense.expenseService.service.ExpenseService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Service;
 
@@ -48,10 +49,20 @@ public class ExpenseConsumer
             }
 
             boolean saved = expenseService.createExpense(eventData);
+            if (!saved) {
+                System.out.println("[Trace: " + correlationId + "] Duplicate event race detected, skipping: " + eventData.getEventId());
+                return;
+            }
             System.out.println("[Trace: " + correlationId + "] Event " + eventData.getEventId() + " saved to DB result: " + saved);
+        } catch (DataIntegrityViolationException ex) {
+            if (eventData != null && expenseService.checkEventExist(eventData.getEventId())) {
+                System.out.println("[Trace: " + correlationId + "] Duplicate event_id ignored idempotently: " + eventData.getEventId());
+                return;
+            }
+            throw ex;
         } catch (Exception ex) {
-            System.err.println("[Trace: " + correlationId + "] Exception thrown while consuming kafka event: " + ex.getMessage());
-            ex.printStackTrace();
+            System.err.println("[Trace: " + correlationId + "] Exception while consuming event " + (eventData != null ? eventData.getEventId() : "null") + " (routing to retry/DLT): " + ex.getMessage());
+            throw ex;
         } finally {
             MDC.remove("correlationId");
         }
