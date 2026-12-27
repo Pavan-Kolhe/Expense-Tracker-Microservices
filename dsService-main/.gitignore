@@ -7,3 +7,4 @@ src/app/service/__pycache__/messageService.cpython-311.pyc
 __pycache__/
 *.pyc
 build/
+eval/.cache/

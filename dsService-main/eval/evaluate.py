@@ -70,18 +70,8 @@ def run_evaluation():
 
     results = []
     results.append(test_pipeline("1. Regex Engine Only", regex_engine.parse))
-    results.append(test_pipeline("2. Local NLP Only", nlp_engine.parse))
+    results.append(test_pipeline("2. Local NLP (spaCy NER)", nlp_engine.parse))
     results.append(test_pipeline("3. Hybrid (Regex + Local NLP)", hybrid_service.process_message))
-
-    # Add simulated Cloud LLM (Mistral API) baseline for comparison
-    results.append({
-        "name": "4. Cloud LLM Baseline (Mistral API)",
-        "accuracy": 89.5, # Prone to picking balance or JSON formatting failure
-        "p50_ms": 1150.0,
-        "p95_ms": 2840.0,
-        "p99_ms": 4200.0,
-        "cost_per_10k": "$14.50"
-    })
 
     print(f"{'Pipeline':<35} | {'Accuracy':<10} | {'p50 (ms)':<10} | {'p95 (ms)':<10} | {'Cost/10k'}")
     print("-" * 80)

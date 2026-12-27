@@ -18,15 +18,18 @@ class MessageService:
         if not message or not isinstance(message, str):
             return None
 
-        # Tier 1: Deterministic Regex Fast-Path (covers standard bank SMS)
-        result = self.regex_engine.parse(message)
-        if result is not None:
-            return Expense(**result).serialize()
+        # Tier 1: Deterministic Regex Fast-Path (covers standard bank SMS & known brands)
+        regex_res = self.regex_engine.parse(message)
+        if regex_res is not None and regex_res.get("merchant") != "Unknown":
+            return Expense(**regex_res).serialize()
 
-        # Tier 2: Local Offline NLP Engine (covers casual/unmatched text)
-        result = self.nlp_engine.parse(message)
-        if result is not None:
-            return Expense(**result).serialize()
+        # Tier 2: Local Offline spaCy NLP Engine (handles unseen merchants or casual text)
+        nlp_res = self.nlp_engine.parse(message)
+        if nlp_res is not None:
+            return Expense(**nlp_res).serialize()
+
+        if regex_res is not None:
+            return Expense(**regex_res).serialize()
 
         # If rejected (OTP / spam / promo / balance inquiry) or unparseable
         return None

@@ -11,6 +11,6 @@ setup(
         'pydantic==2.7.1',
         'python-dotenv==1.0.1',
         'regex==2024.4.16',
-        'spacy==3.7.4'
+        'spacy>=3.7.4,<3.9.0'
     ],
 )

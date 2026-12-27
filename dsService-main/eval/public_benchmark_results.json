@@ -1,0 +1,486 @@
+{
+  "spacy_enabled": true,
+  "tarizvi_in_distribution": {
+    "dataset": "TARizvi test_id",
+    "samples": 500,
+    "pipelines": {
+      "1. Regex Only": {
+        "parse_rate_pct": 96.8,
+        "amount_exact_pct": 94.2,
+        "direction_acc_pct": 96.2,
+        "balance_trap_immunity_pct": 92.83,
+        "account_match_pct": 92.88,
+        "merchant_match_pct": 68.94,
+        "payment_mode_pct": 85.03,
+        "denominators": {
+          "total": 500,
+          "balance_traps": 307,
+          "account": 281,
+          "merchant": 396,
+          "payment_mode": 441
+        },
+        "p50_ms": 1.2205,
+        "p95_ms": 2.1448,
+        "p99_ms": 3.0656,
+        "mean_ms": 1.3242
+      },
+      "2. Local NLP (spaCy)": {
+        "parse_rate_pct": 90.8,
+        "amount_exact_pct": 88.8,
+        "direction_acc_pct": 90.0,
+        "balance_trap_immunity_pct": 88.93,
+        "account_match_pct": 91.81,
+        "merchant_match_pct": 37.88,
+        "payment_mode_pct": 81.86,
+        "denominators": {
+          "total": 500,
+          "balance_traps": 307,
+          "account": 281,
+          "merchant": 396,
+          "payment_mode": 441
+        },
+        "p50_ms": 12.5205,
+        "p95_ms": 16.6486,
+        "p99_ms": 20.2963,
+        "mean_ms": 12.1695
+      },
+      "3. Hybrid (Regex -> spaCy)": {
+        "parse_rate_pct": 98.0,
+        "amount_exact_pct": 95.2,
+        "direction_acc_pct": 96.8,
+        "balance_trap_immunity_pct": 93.81,
+        "account_match_pct": 92.88,
+        "merchant_match_pct": 75.25,
+        "payment_mode_pct": 86.39,
+        "denominators": {
+          "total": 500,
+          "balance_traps": 307,
+          "account": 281,
+          "merchant": 396,
+          "payment_mode": 441
+        },
+        "p50_ms": 1.3768,
+        "p95_ms": 15.5249,
+        "p99_ms": 19.1155,
+        "mean_ms": 4.338
+      }
+    },
+    "sample_failures_hybrid": [
+      {
+        "split": "TARizvi test_id",
+        "reason": "AMT_MISMATCH(179.0 vs 1179.0)",
+        "text": "2025-10-08, UPI/683608544012/PAID VIA APP/disneyhotstar@icici/DECCAN BANK, -1,179.00, 345832.89"
+      },
+      {
+        "split": "TARizvi test_id",
+        "reason": "AMT_MISMATCH(300.0 vs 2300.0)",
+        "text": "23/07/26, ATM WDL/S1AN214455/INDORE/121858990999, -2,300.00, 100430.53"
+      },
+      {
+        "split": "TARizvi test_id",
+        "reason": "AMT_MISMATCH(128.0 vs 10128.0)",
+        "text": "24 Feb 2026, NEFT DR-SHYB0393545-MCD PROPERTY TAX-NETBANK, MUM-KAVBN47999847624-SELF ASSESSMENT TAX, -10,128.00, 75,110.38"
+      },
+      {
+        "split": "TARizvi test_id",
+        "reason": "AMT_MISMATCH(269.57 vs 3269.57)",
+        "text": "21/05/2026, NACH-DR-ZERODHA LTD-U72ATJ2808309, -3,269.57, 1,20,894.00"
+      },
+      {
+        "split": "TARizvi test_id",
+        "reason": "AMT_MISMATCH(224.1 vs 1224.1)",
+        "text": "12-Jun-25, UPI/604275295682/payment/maxhealthcare@paytm/MALABAR BANK, -1,224.10, 4,95,138.57"
+      },
+      {
+        "split": "TARizvi test_id",
+        "reason": "AMT_MISMATCH(551.0 vs 6551.0)",
+        "text": "16 May 2025, TO TRANSFER-UPI/DR/624330214967/HOUSING.COM INDIA/MLBR/housingcomindia@kotak/NA--, -6,551.00, 42436.00"
+      },
+      {
+        "split": "TARizvi test_id",
+        "reason": "REJECTED_NONE",
+        "text": "10/08/25, NEFT CR-KNRK0159668-ARAVALI TECHNOLOGIES PRIVATE LIMITED-SALARY AUG 2025-N601053582125314, +41706.47, 2,95,923.33",
+        "expected": {
+          "direction": "credit",
+          "amount": 41706.47,
+          "channel": "NEFT",
+          "counterparty": "Aravali Technologies Private Limited",
+          "category": "salary",
+          "reference": "N601053582125314",
+          "account_last4": null,
+          "balance": 295923.33,
+          "date": "2025-08-10"
+        }
+      },
+      {
+        "split": "TARizvi test_id",
+        "reason": "TYPE_MISMATCH(DEBIT vs credit)",
+        "text": "30/11/2025, UPI/P2A/680124005888/SANA AMIT SHAH/UPI/VINDHYA, +1101.17, 410175.74"
+      },
+      {
+        "split": "TARizvi test_id",
+        "reason": "REJECTED_NONE",
+        "text": "16-03-2026, CHQ DEP/369815/KONARK, +102.00, 3,26,791.72",
+        "expected": {
+          "direction": "credit",
+          "amount": 102.0,
+          "channel": "CHEQUE",
+          "counterparty": null,
+          "category": "transfer",
+          "reference": "369815",
+          "account_last4": null,
+          "balance": 326791.72,
+          "date": "2026-03-16"
+        }
+      },
+      {
+        "split": "TARizvi test_id",
+        "reason": "AMT_MISMATCH(53.09 vs 12053.09)",
+        "text": "19-Nov-25, POS/LENSKART/KOLKATA/584382448079, -12,053.09, 4,35,285.73"
+      },
+      {
+        "split": "TARizvi test_id",
+        "reason": "REJECTED_NONE",
+        "text": "14/05/25 IMPS/P2A/060738795673/AYESHA MENON/NARMADA/SENT USING APP 2,694.00",
+        "expected": {
+          "direction": "credit",
+          "amount": 2694.0,
+          "channel": "IMPS",
+          "counterparty": "Ayesha Menon",
+          "category": "transfer",
+          "reference": "060738795673",
+          "account_last4": null,
+          "balance": null,
+          "date": "2025-05-14"
+        }
+      },
+      {
+        "split": "TARizvi test_id",
+        "reason": "TYPE_MISMATCH(DEBIT vs credit)",
+        "text": "2026-01-05, UPI/P2A/540443962577/ABHISHEK PANDEY/paid/VINDHYA, +60935, 29749.00"
+      }
+    ]
+  },
+  "tarizvi_out_of_distribution": {
+    "dataset": "TARizvi test_ood",
+    "samples": 500,
+    "pipelines": {
+      "1. Regex Only": {
+        "parse_rate_pct": 98.8,
+        "amount_exact_pct": 97.0,
+        "direction_acc_pct": 98.6,
+        "balance_trap_immunity_pct": 96.19,
+        "account_match_pct": 90.88,
+        "merchant_match_pct": 78.74,
+        "payment_mode_pct": 81.88,
+        "denominators": {
+          "total": 500,
+          "balance_traps": 315,
+          "account": 285,
+          "merchant": 461,
+          "payment_mode": 480
+        },
+        "p50_ms": 0.9709,
+        "p95_ms": 1.8368,
+        "p99_ms": 2.2715,
+        "mean_ms": 0.9869
+      },
+      "2. Local NLP (spaCy)": {
+        "parse_rate_pct": 84.8,
+        "amount_exact_pct": 83.8,
+        "direction_acc_pct": 84.6,
+        "balance_trap_immunity_pct": 80.95,
+        "account_match_pct": 88.77,
+        "merchant_match_pct": 54.23,
+        "payment_mode_pct": 75.62,
+        "denominators": {
+          "total": 500,
+          "balance_traps": 315,
+          "account": 285,
+          "merchant": 461,
+          "payment_mode": 480
+        },
+        "p50_ms": 12.08,
+        "p95_ms": 16.7447,
+        "p99_ms": 18.9598,
+        "mean_ms": 10.9252
+      },
+      "3. Hybrid (Regex -> spaCy)": {
+        "parse_rate_pct": 98.8,
+        "amount_exact_pct": 97.0,
+        "direction_acc_pct": 98.6,
+        "balance_trap_immunity_pct": 96.19,
+        "account_match_pct": 90.88,
+        "merchant_match_pct": 82.0,
+        "payment_mode_pct": 81.88,
+        "denominators": {
+          "total": 500,
+          "balance_traps": 315,
+          "account": 285,
+          "merchant": 461,
+          "payment_mode": 480
+        },
+        "p50_ms": 1.0143,
+        "p95_ms": 14.3085,
+        "p99_ms": 18.2674,
+        "mean_ms": 2.7775
+      }
+    },
+    "sample_failures_hybrid": [
+      {
+        "split": "TARizvi test_ood",
+        "reason": "REJECTED_NONE",
+        "text": "12 Apr 2025, NEFT/GNGBN5202504122287/QUANTUM RETAIL INDIA PVT LTD/Salary credit apr, +1,08,922, 5,43,959.45",
+        "expected": {
+          "direction": "credit",
+          "amount": 108922.0,
+          "channel": "NEFT",
+          "counterparty": "Quantum Retail India Pvt Ltd",
+          "category": "salary",
+          "reference": "GNGBN5202504122287",
+          "account_last4": null,
+          "balance": 543959.45,
+          "date": "2025-04-12"
+        }
+      },
+      {
+        "split": "TARizvi test_ood",
+        "reason": "REJECTED_NONE",
+        "text": "28/04/2026 NEFT/N262528652574395/EVEREST ANALYTICS INDIA PVT LTD/SALARY APR 2026 103606",
+        "expected": {
+          "direction": "credit",
+          "amount": 103606.0,
+          "channel": "NEFT",
+          "counterparty": "Everest Analytics India Pvt Ltd",
+          "category": "salary",
+          "reference": "N262528652574395",
+          "account_last4": null,
+          "balance": null,
+          "date": "2026-04-28"
+        }
+      },
+      {
+        "split": "TARizvi test_ood",
+        "reason": "REJECTED_NONE",
+        "text": "26-09-2025, RTGS CR-GNGB0335415-PEACOCK PHARMA PRIVATE LIMITED-SHYBR52025092618083158, 1,993, 67,293.00",
+        "expected": {
+          "direction": "credit",
+          "amount": 1993.0,
+          "channel": "RTGS",
+          "counterparty": "Peacock Pharma Private Limited",
+          "category": "transfer",
+          "reference": "SHYBR52025092618083158",
+          "account_last4": null,
+          "balance": 67293.0,
+          "date": "2025-09-26"
+        }
+      },
+      {
+        "split": "TARizvi test_ood",
+        "reason": "REJECTED_NONE",
+        "text": "25/12/2025 NEFT/NRMDN42310628354/QUANTUM FINTECH LTD/SALARY CREDIT DEC 70530",
+        "expected": {
+          "direction": "credit",
+          "amount": 70530.0,
+          "channel": "NEFT",
+          "counterparty": "Quantum Fintech Ltd",
+          "category": "salary",
+          "reference": "NRMDN42310628354",
+          "account_last4": null,
+          "balance": null,
+          "date": "2025-12-25"
+        }
+      },
+      {
+        "split": "TARizvi test_ood",
+        "reason": "REJECTED_NONE",
+        "text": "15/05/26, NEFT/N396253524259249/QUANTUM RETAIL PRIVATE LIMITED/SALARY CREDIT MAY, 95706.55, 186618",
+        "expected": {
+          "direction": "credit",
+          "amount": 95706.55,
+          "channel": "NEFT",
+          "counterparty": "Quantum Retail Private Limited",
+          "category": "salary",
+          "reference": "N396253524259249",
+          "account_last4": null,
+          "balance": 186618.0,
+          "date": "2026-05-15"
+        }
+      },
+      {
+        "split": "TARizvi test_ood",
+        "reason": "AMT_MISMATCH(843.0 vs 5843.0)",
+        "text": "10-02-2026, NACH-DR-LIC HOUSING FINANCE-U64XTG7502924, -5,843.00, 339833.24"
+      },
+      {
+        "split": "TARizvi test_ood",
+        "reason": "AMT_MISMATCH(420.0 vs 20420.0)",
+        "text": "27-05-2026, POS XXXXXXXXXXXX9194 BYJUS BANGALORE, -20,420.00, 3,83,301.04"
+      },
+      {
+        "split": "TARizvi test_ood",
+        "reason": "TYPE_MISMATCH(DEBIT vs credit)",
+        "text": "Dear Customer, Acct *1109 is credited with Rs.313.56 on 2026-04-03 from Aditya Das. UPI Ref:495022855642 Note:paid -Konark Bank"
+      },
+      {
+        "split": "TARizvi test_ood",
+        "reason": "AMT_MISMATCH(256.32 vs 40256.32)",
+        "text": "12-04-2025, UPI/P2M/694448239952/UPSTOX INDIA PVT LTD/PAYMENT/GANGA, -40,256.32, 99,339.14"
+      },
+      {
+        "split": "TARizvi test_ood",
+        "reason": "AMT_MISMATCH(329.93 vs 2329.93)",
+        "text": "19-09-2026, UPI/P2M/465331744304/NIPPON INDIA MUTUAL FUND/UPI/SAHYADRI, -2,329.93, 2,26,440.46"
+      },
+      {
+        "split": "TARizvi test_ood",
+        "reason": "REJECTED_NONE",
+        "text": "09 Jun 2026 POS REF 0212XXXXXX5931 UPGRAD REFUND 224.83",
+        "expected": {
+          "direction": "credit",
+          "amount": 224.83,
+          "channel": "CARD",
+          "counterparty": "upGrad",
+          "category": "refund",
+          "reference": null,
+          "account_last4": "5931",
+          "balance": null,
+          "date": "2026-06-09"
+        }
+      },
+      {
+        "split": "TARizvi test_ood",
+        "reason": "AMT_MISMATCH(280.0 vs 1280.0)",
+        "text": "19/01/2026, POS 1644XXXXXX3675 SWIGGY INSTAMART MUMBAI, -1,280.00, 2,35,144.65"
+      }
+    ]
+  },
+  "finee": {
+    "full_english": {
+      "subset": "FinEE test.jsonl (English)",
+      "samples": 5464,
+      "pipelines": {
+        "1. Regex Only": {
+          "parse_rate_pct": 99.08,
+          "amount_strict_pct": 81.55,
+          "amount_text_faithful_pct": 98.89,
+          "direction_acc_pct": 97.42,
+          "account_match_pct": 100.0,
+          "merchant_grounded_pct": 84.55,
+          "denominators": {
+            "total": 5464,
+            "text_faithful_amt": 4504,
+            "account": 107,
+            "grounded_merchant": 4505
+          },
+          "p50_ms": 0.7273,
+          "p95_ms": 1.3049,
+          "p99_ms": 1.6972,
+          "mean_ms": 0.7552
+        },
+        "3. Hybrid (Regex -> spaCy)": {
+          "parse_rate_pct": 99.08,
+          "amount_strict_pct": 81.55,
+          "amount_text_faithful_pct": 98.89,
+          "direction_acc_pct": 97.42,
+          "account_match_pct": 100.0,
+          "merchant_grounded_pct": 85.77,
+          "denominators": {
+            "total": 5464,
+            "text_faithful_amt": 4504,
+            "account": 107,
+            "grounded_merchant": 4505
+          },
+          "p50_ms": 0.84,
+          "p95_ms": 14.049,
+          "p99_ms": 16.7965,
+          "mean_ms": 3.4588
+        }
+      }
+    },
+    "icici_real_style": {
+      "subset": "FinEE test.jsonl (Real-Format ICICI)",
+      "samples": 101,
+      "pipelines": {
+        "1. Regex Only": {
+          "parse_rate_pct": 100.0,
+          "amount_strict_pct": 100.0,
+          "amount_text_faithful_pct": 100.0,
+          "direction_acc_pct": 100.0,
+          "account_match_pct": 100.0,
+          "merchant_grounded_pct": 100.0,
+          "denominators": {
+            "total": 101,
+            "text_faithful_amt": 101,
+            "account": 101,
+            "grounded_merchant": 101
+          },
+          "p50_ms": 1.0087,
+          "p95_ms": 1.8796,
+          "p99_ms": 2.166,
+          "mean_ms": 1.1638
+        },
+        "3. Hybrid (Regex -> spaCy)": {
+          "parse_rate_pct": 100.0,
+          "amount_strict_pct": 100.0,
+          "amount_text_faithful_pct": 100.0,
+          "direction_acc_pct": 100.0,
+          "account_match_pct": 100.0,
+          "merchant_grounded_pct": 100.0,
+          "denominators": {
+            "total": 101,
+            "text_faithful_amt": 101,
+            "account": 101,
+            "grounded_merchant": 101
+          },
+          "p50_ms": 1.0114,
+          "p95_ms": 1.6451,
+          "p99_ms": 1.7531,
+          "mean_ms": 1.1187
+        }
+      }
+    }
+  },
+  "wild_and_rejection": {
+    "real_indian_otp_gate": {
+      "total_otps": 3000,
+      "correctly_rejected": 2994,
+      "rejection_rate_pct": 99.8,
+      "false_positive_rate_pct": 0.2,
+      "sample_false_positives": [
+        "Your ICICI Bank UPI PIN setup: Enter 6543 at Google Pay to secure your account.",
+        "Your PhonePe UPI PIN setup code is 291753. Valid for 15 minutes only. Keep confidential!",
+        "Your SBI Card UPI transaction code: 813425. Use within an hour and keep confidential!",
+        "NEVER share OTPs! Your GPay UPI transaction code is 789012. Secure within [10m]. Official app only",
+        "Your ICICI Bank UPI PIN setup code is: 8765. Secure it tightly."
+      ]
+    },
+    "real_indian_bank_sms_wild": {
+      "total_candidates": 1425,
+      "parsed_count": 1389,
+      "parse_coverage_pct": 97.47,
+      "debit_count": 1194,
+      "credit_count": 195,
+      "sample_rejected": [
+        "Dear Customer, your payment of Rs 610.64 for Youtube, as per Standing Instruction VkiVm1jJlQ, is due by 18/05/2022 and will be debited throu",
+        "Dear Customer, your payment of Rs 5798.47 for Google Workspace, as per Standing Instruction VnvqQOHJZT, is due by 07/05/2022 and will be deb",
+        "IndusInd Bank brings Platinum RuPay credit Card. Make UPI payments using your card. Apply https://uioq.in/7JJVwx Paisabazaar T&C",
+        "Dear Customer, your payment of Rs 697.65 for Youtube, as per Standing Instruction VkiVm1jJlQ, is due by 18/04/2022 and will be debited throu",
+        "Dear Cardmember, you can continue to pay your American Express Card bill with ease via UPI, NEFT, Autopay and other modes. Know more about t"
+      ]
+    },
+    "uci_spam_negative_control": {
+      "total_messages": 5572,
+      "correctly_rejected": 5535,
+      "rejection_rate_pct": 99.34,
+      "false_positive_rate_pct": 0.66,
+      "sample_false_positives": [
+        "Fancy a shag? I do.Interested? sextextuk.com txt XXUK SUZY to 69876. Txts cost 1.50 per msg. TnCs on website. X",
+        "You have been specially selected to receive a 2000 pound award! Call 08712402050 BEFORE the lines close. Cost 10ppm. 16+. T&Cs apply. AG Pro",
+        "08714712388 between 10am-7pm Cost 10p",
+        "+449071512431 URGENT! This is the 2nd attempt to contact U!U have WON \u00e5\u00a31250 CALL 09071512433 b4 050703 T&CsBCM4235WC1N3XX. callcost 150ppm ",
+        "Shop till u Drop, IS IT YOU, either 10K, 5K, \u00e5\u00a3500 Cash or \u00e5\u00a3100 Travel voucher, Call now, 09064011000. NTT PO Box CR01327BT fixedline Cost "
+      ]
+    }
+  }
+}
