@@ -50,7 +50,7 @@ export const SystemHealthDrawer: React.FC<SystemHealthDrawerProps> = ({ health }
             </div>
             <div>
               <p className="text-xs font-semibold text-slate-200">dsService (NLP)</p>
-              <p className="text-[10px] text-slate-500 font-mono">:8010 · 0.12ms p50</p>
+              <p className="text-[10px] text-slate-500 font-mono">:8010 · 1.0ms p50</p>
             </div>
           </div>
           <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${

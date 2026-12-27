@@ -69,9 +69,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             >
               <Gauge className="h-3.5 w-3.5 text-emerald-400" />
               <span>Stress & Benchmarks</span>
-              <span className="text-[9px] bg-emerald-500/20 text-emerald-300 px-1 py-0.2 rounded font-mono font-bold">
-                51.9x
-              </span>
             </Link>
           </nav>
         </div>

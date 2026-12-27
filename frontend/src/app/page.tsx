@@ -179,10 +179,10 @@ export default function Home() {
 
           <div className="flex items-center gap-2 self-stretch sm:self-auto justify-end text-xs">
             <div className="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-300 font-mono text-[11px]">
-              Sync: <span className="text-amber-400">13.8 req/s</span>
+              Sync DB: <span className="text-amber-400">13.76 req/s</span>
             </div>
             <div className="px-3 py-1.5 rounded-lg bg-emerald-950/60 border border-emerald-500/30 text-emerald-300 font-mono text-[11px]">
-              Async: <span className="text-emerald-400 font-bold">714.2 req/s (51.9x)</span>
+              Async Ingress: <span className="text-emerald-400 font-bold">714.2 req/s</span>
             </div>
           </div>
         </div>
