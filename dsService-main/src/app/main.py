@@ -37,17 +37,29 @@ def create_app():
         if result is None:
             return jsonify({'error': 'Non-financial or unparseable message'}), 400
 
+        correlation_id = (
+            request.headers.get('x-correlation-id')
+            or request.headers.get('X-Correlation-ID')
+            or request.headers.get('x-request-id')
+            or str(uuid.uuid4())
+        )
+
         event_id = str(uuid.uuid4())
         result['event_id'] = event_id
         result['user_id'] = user_id
+        result['correlation_id'] = correlation_id
 
         if producer:
-            producer.send('expense_service', result)
+            kafka_headers = [('correlation_id', correlation_id.encode('utf-8'))]
+            producer.send('expense_service', value=result, headers=kafka_headers)
+            print(f"[Trace: {correlation_id}] Event {event_id} produced to Kafka for user: {user_id}")
 
-        return jsonify({
+        resp = jsonify({
             "status": "ACCEPTED",
             "data": result
-        }), 202
+        })
+        resp.headers['X-Correlation-ID'] = correlation_id
+        return resp, 202
 
     @app.route('/health', methods=['GET'])
     def health():

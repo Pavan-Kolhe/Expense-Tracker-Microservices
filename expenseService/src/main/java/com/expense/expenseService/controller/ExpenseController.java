@@ -26,57 +26,91 @@ public class ExpenseController
     }
 
     @GetMapping(path = "/getExpense")
-    public ResponseEntity<List<ExpenseDto>> getExpense(@RequestHeader(value = "X-User-Id") @NonNull String userId){
-         try{
-            List<ExpenseDto> expenseDtoList = expenseService.getExpenses(userId);
-            return new ResponseEntity<>(expenseDtoList, HttpStatus.OK);
-         }catch(Exception ex){
-             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-         }
-    }
-
-    @PostMapping(path="/addExpense")
-    public ResponseEntity<Boolean> addExpenses(@RequestHeader(value = "X-User-Id") @NonNull String userId, @RequestBody ExpenseDto expenseDto){
+    public ResponseEntity<List<ExpenseDto>> getExpense(
+            @RequestHeader(value = "X-User-Id") @NonNull String userId,
+            @RequestHeader(value = "X-Correlation-ID", required = false) String correlationIdHeader){
+        String correlationId = (correlationIdHeader != null && !correlationIdHeader.isEmpty())
+                ? correlationIdHeader : UUID.randomUUID().toString();
         try{
-            expenseDto.setUserId(userId);
-            return new ResponseEntity<>(expenseService.createExpense(expenseDto), HttpStatus.OK);
-        }catch (Exception ex){
-            return new ResponseEntity<>(false, HttpStatus.BAD_REQUEST);
+            List<ExpenseDto> expenseDtoList = expenseService.getExpenses(userId);
+            return ResponseEntity.ok()
+                    .header("X-Correlation-ID", correlationId)
+                    .body(expenseDtoList);
+        }catch(Exception ex){
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .header("X-Correlation-ID", correlationId)
+                    .build();
         }
     }
 
+    @PostMapping(path="/addExpense")
+    public ResponseEntity<Boolean> addExpenses(
+            @RequestHeader(value = "X-User-Id") @NonNull String userId,
+            @RequestHeader(value = "X-Correlation-ID", required = false) String correlationIdHeader,
+            @RequestBody ExpenseDto expenseDto){
+        String correlationId = (correlationIdHeader != null && !correlationIdHeader.isEmpty())
+                ? correlationIdHeader : UUID.randomUUID().toString();
+        try{
+            expenseDto.setUserId(userId);
+            expenseDto.setCorrelationId(correlationId);
+            return ResponseEntity.ok()
+                    .header("X-Correlation-ID", correlationId)
+                    .body(expenseService.createExpense(expenseDto));
+        }catch (Exception ex){
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .header("X-Correlation-ID", correlationId)
+                    .body(false);
+        }
+    }
 
     @PostMapping(path = "/addExpenseAsync")
     public ResponseEntity<Map<String, String>> addExpenseAsync(
             @RequestHeader(value = "X-User-Id") @NonNull String userId,
+            @RequestHeader(value = "X-Correlation-ID", required = false) String correlationIdHeader,
             @RequestBody ExpenseDto expenseDto) {
+
+        String correlationId = (correlationIdHeader != null && !correlationIdHeader.isEmpty())
+                ? correlationIdHeader : UUID.randomUUID().toString();
 
         String eventId = UUID.randomUUID().toString();
         expenseDto.setEventId(eventId);
         expenseDto.setUserId(userId);
+        expenseDto.setCorrelationId(correlationId);
 
         expenseService.sendExpenseToKafka(expenseDto);
 
         Map<String, String> response = new HashMap<>();
         response.put("event_id", eventId);
+        response.put("correlation_id", correlationId);
         response.put("status", "ACCEPTED");
-        return new ResponseEntity<>(response, HttpStatus.ACCEPTED);
+        return ResponseEntity.status(HttpStatus.ACCEPTED)
+                .header("X-Correlation-ID", correlationId)
+                .body(response);
     }
 
     @GetMapping(path = "/status/{eventId}")
     public ResponseEntity<Map<String, String>> getStatus(
             @RequestHeader(value = "X-User-Id") @NonNull String userId,
+            @RequestHeader(value = "X-Correlation-ID", required = false) String correlationIdHeader,
             @PathVariable String eventId) {
+        String correlationId = (correlationIdHeader != null && !correlationIdHeader.isEmpty())
+                ? correlationIdHeader : UUID.randomUUID().toString();
+
         String status = expenseService.getEventStatus(eventId, userId);
         if ("FORBIDDEN".equals(status)) {
             Map<String, String> response = new HashMap<>();
             response.put("error", "Access denied: Event does not belong to authenticated user");
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(response);
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .header("X-Correlation-ID", correlationId)
+                    .body(response);
         }
         Map<String, String> response = new HashMap<>();
         response.put("event_id", eventId);
         response.put("status", status);
-        return ResponseEntity.ok(response);
+        response.put("correlation_id", correlationId);
+        return ResponseEntity.ok()
+                .header("X-Correlation-ID", correlationId)
+                .body(response);
     }
 
     @GetMapping("/health")

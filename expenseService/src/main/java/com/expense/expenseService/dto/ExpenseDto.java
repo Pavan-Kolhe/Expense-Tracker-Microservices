@@ -58,6 +58,9 @@ public class ExpenseDto
     @JsonProperty(value = "bank_name")
     private String bankName;
 
+    @JsonProperty(value = "correlation_id")
+    private String correlationId;
+
     @JsonProperty(value = "created_at")
     private Timestamp createdAt;
 
@@ -73,6 +76,7 @@ public class ExpenseDto
             this.currency = expense.currency;
             this.createdAt = expense.createdAt;
             this.eventId = expense.eventId;
+            this.correlationId = expense.correlationId;
         } catch (Exception e) {
             throw new RuntimeException("Failed to deserialize ExpenseDto from JSON", e);
         }

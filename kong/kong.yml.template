@@ -93,8 +93,14 @@ plugins:
       origins:
         - "*"
       methods: [GET, POST, PUT, DELETE, OPTIONS]
-      headers: [Accept, Authorization, Content-Type, X-User-Id, x-user-id]
+      headers: [Accept, Authorization, Content-Type, X-User-Id, x-user-id, X-Correlation-ID, x-correlation-id, X-Request-ID, x-request-id]
+      exposed_headers: [X-Correlation-ID, x-correlation-id]
       credentials: true
+  - name: correlation-id
+    config:
+      header_name: X-Correlation-ID
+      generator: uuid
+      echo_downstream: true
   - name: rate-limiting
     config:
       minute: 100000     # <-- raised from 300, load-testing needs headroom

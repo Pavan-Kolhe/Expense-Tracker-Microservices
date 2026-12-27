@@ -36,7 +36,12 @@ public class ExpenseService {
 
     public void sendExpenseToKafka(ExpenseDto expenseDto) {
         // userId is the partition key: guarantees chronological order per user!
-        kafkaTemplate.send(expenseTopic, expenseDto.getUserId(), expenseDto);
+        org.apache.kafka.clients.producer.ProducerRecord<Object, Object> record =
+                new org.apache.kafka.clients.producer.ProducerRecord<>(expenseTopic, expenseDto.getUserId(), expenseDto);
+        if (expenseDto.getCorrelationId() != null) {
+            record.headers().add("correlation_id", expenseDto.getCorrelationId().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        }
+        kafkaTemplate.send(record);
     }
 
     public boolean createExpense(ExpenseDto expenseDto){
