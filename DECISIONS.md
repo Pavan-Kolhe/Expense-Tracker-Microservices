@@ -16,8 +16,8 @@ This document logs significant architectural and security decisions for the Even
 
 - **Options Considered:**
   1. *Option 1 — Gateway Claim Extraction & Injection (Edge Auth) + Docker Network Lockdown (Chosen):*
-     - Remove host port mappings for internal services in `docker-compose.yml`; only Kong port `8000` is exposed to external traffic.
-     - Kong's `pre-function` plugin clears any incoming client `x-user-id` header, decodes the verified JWT payload, and injects `x-user-id: <claims.sub>` into the upstream request.
+     - Remove host port mappings for internal services in `docker-compose.yml`; only Kong port `8000` is exposed to external API traffic (local dev UIs/DB ports remain bounded locally during development).
+     - Kong's `post-function` Lua plugin clears any incoming client `x-user-id` header, decodes the verified JWT payload, and injects `x-user-id: <claims.sub>` into the upstream request.
   2. *Option 2 — Zero-Trust Service-Level Verification:*
      - Every individual backend service imports JWT verification libraries, decodes the Bearer token, and validates the cryptographic signature independently on every incoming request.
 
@@ -93,12 +93,12 @@ This document logs significant architectural and security decisions for the Even
   Adopt **Option 2** for high-volume transaction ingestion paths.
 
 - **Measured Verification & Empirical Evidence (Workstream 3 Completed):**
-  Tested via Apache JMeter 5.6.3 (headless non-GUI mode, 50 concurrent users, 60s sustained test per path, serialized execution):
-  - **Throughput:** Async processed **714.20 requests/sec** vs Sync's **13.76 requests/sec** (**52x throughput increase**).
-  - **Total Volume:** Async successfully accepted **42,842 transactions** vs Sync's **882 transactions** (**48x higher capacity**).
-  - **Median Latency (p50):** Async achieved **5.0 ms** vs Sync's **3,008 ms** (**600x faster response**).
-  - **Tail Latency (p99):** Async maintained **75.0 ms** vs Sync's **15,012 ms (15.0 seconds)** (**200x lower tail latency**).
-  - **Error Rate & Reliability:** Async sustained **0.00% errors (0 failed requests)**, whereas Sync suffered a **2.04% failure rate (18 hard timeouts)** due to HikariCP pool exhaustion (`SQLTransientConnectionException`).
+  Tested via Apache JMeter 5.6.3 (headless non-GUI mode, 50 concurrent users, 60s sustained test per path, serialized execution — strictly measuring HTTP API ingress decoupling under DB pool saturation, not background MySQL consumer drain rate):
+  - **Throughput (API Ingress vs Sync DB Write):** Async accepted **714.20 requests/sec** vs Sync's **13.76 requests/sec**.
+  - **Total Volume:** Async accepted **42,842 transactions** (`0.00%` errors) vs Sync's **882 transactions**.
+  - **Median Latency (p50):** Async achieved **5.0 ms** vs Sync's **3,008 ms**.
+  - **Tail Latency (p99):** Async maintained **75.0 ms** vs Sync's **15,012 ms (15.0 seconds)**.
+  - **Error Rate & Reliability:** Async sustained **0.00% errors (0 failed requests)**, whereas Sync suffered a **2.04% failure rate (18 JMeter read timeouts at 15,000 ms)** due to HikariCP pool saturation.
 
 - **Consequences & Trade-offs:**
   - **Elastic Shock Absorber:** Database connection limits no longer dictate client-facing throughput or availability during sudden traffic bursts.
@@ -181,7 +181,7 @@ This document logs significant architectural and security decisions for the Even
      - **Dual Ingestion Comparison Toggle:** Evaluators can submit transactions via the Async Kafka path (714 req/s) or Sync Direct DB path (13.8 req/s) directly within the UI to test the W3 benchmark live.
      - **CORS & Zero-Trust Authentication:** Kong Gateway validates JWT tokens, strips client-provided user headers, and forwards verified identity to backend services.
       - **Tailwind v4 PostCSS Pipeline & Webpack Compiler:** Pinned `next dev --webpack` and `next build --webpack` with `@tailwindcss/postcss` and `postcss.config.mjs` to bypass Windows Turbopack loader subprocess limitations and ensure 100% reliable 38.5KB compiled CSS utility generation.
-      - **Dedicated Engineering Defense Suite (`/benchmarks`):** Created a separate route featuring the W3 scientific concurrency benchmark results (51.9x throughput), a live in-browser concurrency burst runner (10–50 concurrent requests with latency histogram), and interactive verification labs for idempotency, dead-letter queue (DLT) isolation, and eventual consistency lag measurement.
+      - **Dedicated Engineering Defense Suite (`/benchmarks`):** Created a separate route featuring the W3 scientific concurrency benchmark results (HTTP API ingress decoupling), a live in-browser concurrency burst runner with sampled `GET /expense/v1/status/{eventId}` probes, and interactive verification labs for idempotency, dead-letter queue (DLT) isolation, and eventual consistency lag measurement.
 
 ---
 
@@ -240,3 +240,77 @@ This document logs significant architectural and security decisions for the Even
   5. **Data Ownership & Management:**
      - Added item-level deletion (`deleteByEventId`) with instant local Room DB removal.
      - Added one-click database purge (`clearAllExpenses`) in Settings for reset.
+
+---
+
+## ADR-008: End-to-End Distributed Tracing & Correlation ID Propagation (Workstream W6)
+
+- **Date:** 2026-10-19
+- **Status:** Accepted
+- **Context:**
+  In a microservices architecture spanning an API Gateway (Kong), Python NLP Ingestion (`dsService`), Kafka brokers, and multiple Spring Boot services (`expenseService`, `user-service`), debugging asynchronous failures or tracking eventual consistency lag across services is challenging without a unified request identifier. When a client submits a transaction that gets processed across multiple hops, log files across containers must correlate to the exact same trace.
+
+- **Decision:**
+  1. **Gateway Edge Inception:**
+     - Enabled Kong's native `correlation-id` plugin (`header_name: X-Correlation-ID`, `generator: uuid`, `echo_downstream: true`).
+     - Kong either accepts an incoming client-provided correlation header or deterministically generates a UUID trace identifier.
+     - Automatically echoes `X-Correlation-ID` in the HTTP response headers to clients (Next.js web and Android mobile).
+  2. **Ingestion Service Propagation:**
+     - In `dsService` (`POST /v1/ds/message`), the correlation ID is extracted from HTTP headers.
+     - Attached as a Kafka record header (`correlation_id: <uuid>`) and embedded into the message payload dictionary.
+     - Echoed back to HTTP clients alongside the `202 Accepted` response.
+  3. **Consumer & Asynchronous Context Injection:**
+     - In Spring Boot `expenseService` (`ExpenseConsumer.java`), `@KafkaListener` extracts the byte array `correlation_id` header or payload attribute.
+     - Binds the correlation ID into SLF4J MDC (`org.slf4j.MDC.put("correlationId", ...)`), ensuring all downstream thread pool executions, repository saves, and debug statements share the unified `[Trace: <correlationId>]` prefix.
+  4. **Controller Header Echo:**
+     - Updated `ExpenseController` endpoints (`/addExpenseAsync`, `/addExpense`, `/status/{eventId}`) to accept and return `X-Correlation-ID`.
+
+- **Consequences:**
+  - Full end-to-end auditability across HTTP -> Kafka -> DB logs using `grep "[Trace: <uuid>]"`.
+  - Zero performance overhead (single header passthrough).
+
+---
+
+## ADR-009: Kafka Partition Key Parity & Transient DB Exception Propagation to DLT
+
+- **Date:** 2026-12-27
+- **Status:** Accepted
+- **Context:**
+  Auditing the async pipeline against code invariants revealed two reliability gaps:
+  1. `ExpenseService.sendExpenseToKafka` (`/expense/v1/addExpenseAsync`) keyed Kafka records by `userId`, whereas `dsService-main/src/app/main.py` (`/v1/ds/message`) omitted `key=` on `producer.send`, breaking per-user partition ordering on SMS-ingested events.
+  2. `ExpenseConsumer.listen()` and `ExpenseService.createExpense()` caught all runtime exceptions cleanly instead of rethrowing transient MySQL failures—meaning Spring Kafka's `DefaultErrorHandler` (`FixedBackOff(1000L, 3L)` + `DeadLetterPublishingRecoverer`) isolated deserialization poison pills before `listen()`, but would silently drop transient DB outage records.
+
+- **Decision:**
+  - Updated `dsService-main/src/app/main.py` to set `key=str(user_id).encode("utf-8")` when publishing to `expense_service`.
+  - Updated `ExpenseService.createExpense()` and `ExpenseConsumer.listen()` to still swallow duplicate `event_id` races idempotently (`DataIntegrityViolationException` when `existsByEventId(eventId)` holds) while rethrowing transient/unexpected DB exceptions so Spring Kafka retries 3x and routes exhausted failures to `expense_service.DLT`.
+
+- **Consequences:**
+  - Both async producers preserve per-user ordering, and both corrupt deserialization payloads and transient persistence outages are isolated in `expense_service.DLT` without turning idempotent duplicate `event_id` deliveries into DLT noise.
+
+---
+
+## ADR-010: Real-World Parser Hardening & Multi-Corpus Public Benchmark Validation
+
+- **Date:** 2026-12-02
+- **Status:** Accepted
+- **Context:**
+  Releasing and defending an NLP transaction ingestion service solely on a self-written 220-sample synthetic dataset (`eval_dataset.json`) leaves blind spots against real-world banking notifications, statement formats, and negative noise (OTPs, telecom spam, future payment reminders). Auditing `localNlpEngine.py` and `regexEngine.py` against public benchmarks uncovered concrete bugs:
+  1. `LocalNlpEngine` loaded `spaCy en_core_web_sm` in `__init__` without invoking it in `parse()`, while running bare-number heuristics on digit-containing spam and date tokens.
+  2. Dual-trigger ICICI UPI alerts (`"Acct XXX702 debited ... and vpa@bank credited"`) were misclassified as `CREDIT` because `credited` ran before debit-direction checks.
+  3. 3-digit masked accounts (`XX556`), statement rows (CSV Debit/Credit columns, trailing signed ledger figures like `-14240.00`), and bank-initiated reminders (`"is due by ... and will be debited"`) were unhandled.
+
+- **Decision:**
+  1. **Architectural Fixes (`regexEngine.py`, `localNlpEngine.py`, `messageService.py`):**
+     - Reordered `classify_transaction_type` to separate user-account credits (`"credited to your a/c"`, `"has been credited"`, `"reversal"`) from payee-credit clauses on debit alerts.
+     - Extended `REJECT_PATTERNS` for Indian `IBOTP`/`Auth Code` formats, failed/declined transactions, and future standing-instruction reminders while sparing genuine wallet credits mentioning balances (`_BALANCE_ONLY_PATTERNS`).
+     - Added date-token stripping and currency/spend pre-checks before `spaCy` NER (`tok2vec` + `ner` only, disabling `tagger`/`parser`/`attribute_ruler`/`lemmatizer`) so negative/spam SMS exit in `<0.1 ms` while unseen merchants trigger real `ORG`/`PERSON`/`FAC`/`PRODUCT` NER in `~10–14 ms`.
+  2. **Public Multi-Corpus Evaluation Suite (`dsService-main/eval/evaluate_public.py` & `test_parser_regression.py`):**
+     - Removed hardcoded simulated Cloud LLM baselines from `evaluate.py` and established automated regression tests (`unittest`).
+     - Evaluated directly across **4 external corpora (~16,461 messages)**: `TARizvi/indian-bank-txn-parsing` (`500` ID + `500` held-out OOD unseen merchants/templates), `Ranjit0034/finee-dataset` (`5,464` English held-out rows + `101` real-format ICICI rows), `gandharvbakshi/SMS-dataset-sample-10k` (`3,000` real Indian OTPs + `1,425` wild bank SMS), and UCI SMS Spam (`5,572` messages).
+
+- **Measured Results (After Final Tuning):**
+  - **`TARizvi test_ood` (`500` unseen templates/merchants):** `98.8%` parsed, **`97.0%` exact amount**, **`96.2%` balance-trap immunity**, **`98.6%` debit/credit accuracy**, **`82.0%` unseen merchant match** (Hybrid `Regex -> spaCy` beat Regex-only `78.7%`), **`1.01 ms` p50**.
+  - **`FinEE test.jsonl` (`5,464` English rows):** **`98.9%` text-faithful amount** (`81.5%` strict including integer-rounded synthetic prompts), **`97.4%` debit/credit accuracy**, **`100.0%` account**, **`85.8%` grounded merchant**, **`0.84 ms` p50** (`100.0%` across all fields on the `101` real-format ICICI rows).
+  - **Negative / Rejection Gates:** Rejected **`99.80%` of 3,000 real Indian OTPs** (`0.20%` FPR) and **`99.34%` of 5,572 UCI spam messages** (`0.66%` FPR).
+
+

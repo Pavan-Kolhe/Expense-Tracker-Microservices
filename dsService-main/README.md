@@ -1,45 +1,31 @@
-# dsService
+# dsService — Offline Financial SMS Extraction Service
 
-# 🐍 Python Env & Build Commands (dsService)
+Python 3.11 / Flask NLP microservice running a two-tier offline extraction pipeline (**Modular Regex** fast path + **local `spaCy` NER** fallback with PII masking and OTP rejection) and publishing parsed expense events keyed by `user_id` to Kafka topic `expense_service`.
 
-Create Virtual Environment
+## Local Setup & Tests
+
+```bash
+cd dsService-main
 python -m venv dsenv
+# Windows Git Bash: source dsenv/Scripts/activate | Linux/macOS: source dsenv/bin/activate
+pip install -r requirements.txt
+python -m spacy download en_core_web_sm
+```
 
-Creates isolated Python environment.
+Run parser unit regression tests (`8` tests):
 
-Activate (Git Bash / MINGW64)
-source dsenv/Scripts/activate
+```bash
+python -m unittest eval/test_parser_regression.py -v
+```
 
-Activates environment. (dsenv) appears in terminal.
+Run the public multi-corpus evaluation suite (`TARizvi`, `FinEE`, `gandharvbakshi`, `UCI Spam`):
 
-Verify Environment
-which python
+```bash
+python eval/evaluate_public.py
+```
 
-Confirms Python path is inside dsenv.
+Run the Flask service locally on port `8010`:
 
-echo $VIRTUAL_ENV
-
-Shows active virtual env path.
-
-Upgrade pip
-python -m pip install --upgrade pip
-
-Prevents dependency/install issues.
-
-Install Dependencies
-pip install langchain langchain-openai langchain-core langchain-community
-
-Installs LLM + LangChain libraries.
-
-pip install flask
-
-Installs Flask for API server.
-
-pip install setuptools
-
-Required for packaging.
-
-Build Source Distribution
-python setup.py sdist
-
-Creates distributable package inside /dist.
+```bash
+python src/app/main.py
+```
