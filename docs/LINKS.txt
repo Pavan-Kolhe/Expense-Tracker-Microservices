@@ -1,7 +1,0 @@
-LLD link:https://whimsical.com/auth-service-design-Fm9uuXstaCTZK9szusHQqH
-
-auth service doc link:
-https://ginger-uranium-8af.notion.site/EP01-Auth-Service-9ff640aee5cb435ebd22be61b5fb1aae
-
-
-https://admin.mistral.ai/organization/api-keys

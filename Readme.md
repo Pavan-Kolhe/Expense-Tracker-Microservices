@@ -123,10 +123,10 @@ Evaluated locally with [`evaluate_public.py`](./dsService-main/eval/evaluate_pub
 | `gandharvbakshi/SMS-dataset-sample-10k` (OTPs) | 3,000 | **99.80%** real Indian OTP rejection (`0.20%` false-positive rate) | < 1.0 ms |
 | UCI SMS Spam Collection (Negative Control) | 5,572 | **99.34%** spam rejection (`0.66%` false-positive rate) | < 1.0 ms |
 
-<!-- Screenshot placeholders (drop captures in ./docs/screenshots/ and uncomment when ready):
-![EventFlow Web Dashboard](./docs/screenshots/dashboard.png)
-![JMeter W3 Benchmark Results](./docs/screenshots/jmeter-w3.png)
-![Benchmarks Suite UI](./docs/screenshots/benchmarks-ui.png)
+<!-- Screenshot placeholders (drop UI/benchmark captures locally and uncomment with relative paths when ready):
+![EventFlow Web Dashboard](./screenshots/dashboard.png)
+![JMeter W3 Benchmark Results](./screenshots/jmeter-w3.png)
+![Benchmarks Suite UI](./screenshots/benchmarks-ui.png)
 -->
 
 ---
@@ -188,7 +188,6 @@ python -m unittest eval/test_parser_regression.py -v
 ├── jmeter/                # JMeter 5.6.3 sync vs. async load test plan & W3 statistics.json summary
 ├── frontend/              # Next.js 16 + TypeScript + Tailwind CSS dashboard & /benchmarks verification UI
 ├── android/               # Native Kotlin + Jetpack Compose companion client (Room, WorkManager, Keystore)
-├── docs/                  # Architecture diagrams & archived legacy setup files
 ├── DECISIONS.md           # Architecture Decision Records (ADR-001 through ADR-010)
 └── docker-compose.yml     # 8 long-running services + kong-config-init over expense-tracker-net
 ```
